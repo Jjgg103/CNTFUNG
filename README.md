@@ -1,0 +1,118 @@
+# CNTFUNG: controlador Python del medidor RCL Fluke PM6306
+
+El dispositivo USB **FTDI FT232 (0403:6001)** es un adaptador
+**Prologix GPIB‑USB** (`/dev/ttyUSB0`, firmware 6.107). En el bus GPIB, en la
+**dirección 2**, hay un **Fluke PM6306 Programmable Automatic RCL Meter**
+(`*IDN?` → `FLUKE,PM6306,0,V1.6/0000`): 50 Hz–1 MHz y 50 mV–2 V.
+
+```
+PC ──USB── FT232 (Prologix GPIB-USB) ──GPIB── Fluke PM6306 ──── DUT (10 nF)
+```
+
+## Estructura (POO)
+
+| Archivo | Clase(s) | Función |
+|---|---|---|
+| `cntfung/transport.py` | `Transport` (abstracta), `PrologixGPIB` | Comunicación USB‑serie ↔ GPIB, segura entre hilos |
+| `cntfung/simulator.py` | `SimulatedPM6306(Transport)` | Instrumento virtual (C ‖ Rp) para trabajar sin hardware |
+| `cntfung/pm6306.py` | `PM6306`, `Measurement`, `InstrumentError` | Driver del instrumento |
+| `cntfung/sweep.py` | `FrequencySweep`, `SweepResult` | Barridos lin/log, exportación CSV |
+| `cntfung/analysis.py` | `CapacitorFit`, `fit_capacitor()` | Teoría I = 2πfCV y ajuste de C |
+| `cntfung/gui.py` | `CNTFUNGApp` y sus paneles (`ConnectionFrame`, `SettingsFrame`, `ReadoutFrame`, `SweepFrame`, `PlotFrame`) | Interfaz Tkinter con gráfico Matplotlib |
+| `cntfung/labview_server.py` | `LabVIEWServer`, `CommandInterpreter` | Servidor TCP para LabVIEW |
+| `scripts/sweep_capacitor_10nF.py` | `CapacitorSweepTest` | Prueba de verificación con 10 nF |
+| `scripts/labview_client_test.py` | `LabVIEWStyleClient` | Cliente que imita un VI de LabVIEW |
+
+## Uso
+
+```bash
+cd ~/CNTFUNG
+pip install -r requirements.txt          # pyserial, numpy, matplotlib (Tkinter viene con Python)
+
+python3 -m cntfung                       # interfaz gráfica
+python3 -m cntfung server                # servidor LabVIEW (sin GUI), TCP 5025
+python3 -m cntfung info                  # ajustes y una medida por consola
+python3 scripts/sweep_capacitor_10nF.py  # prueba con el capacitor de 10 nF
+# cualquier comando admite --sim (sin hardware), --port y --addr
+```
+
+En VS Code, abra la carpeta (o `CNTFUNG.code-workspace`). En *Run and Debug*
+están preconfigurados: GUI, servidor LabVIEW, prueba 10 nF (real/simulada),
+cliente LabVIEW e info.
+
+Uso como librería:
+
+```python
+from cntfung import open_meter, FrequencySweep
+meter = open_meter()                 # autodetecta el FT232/Prologix
+meter.set_level(1.0)
+m = meter.measure_at(1000)           # Measurement(frequency=1000, current=6.18e-05, ...)
+res = FrequencySweep(meter, 50, 1e6, 31, "log").run()
+res.save_csv("data/barrido.csv")
+meter.close()
+```
+
+## Interfaz gráfica
+
+* **Izquierda:** conexión (puerto, dirección GPIB, simulador), ajustes
+  (frecuencia, nivel, circuito serie/paralelo), lectura en vivo de 8 magnitudes
+  y panel de barrido.
+* **Derecha:** área de gráfico Matplotlib con barra de zoom, desplazamiento y
+  guardado. Se actualiza punto a punto durante el barrido.
+* El botón **«Prueba capacitor 10 nF»** configura el caso de prueba
+  (50 Hz–1 MHz, 31 puntos log, 1 V). Grafica la corriente medida junto a la
+  curva teórica I = 2πfCV y al ajuste de C, y muestra el resumen en la barra
+  de estado.
+
+## Comandos del PM6306 (determinados experimentalmente)
+
+No encontré en línea el *Programmer's Manual* del PM6306: solo hay copias del
+manual de usuario tras registro o pago. El conjunto de comandos **no es SCPI**
+y se obtuvo interrogando al equipo:
+
+| Ajuste | Consulta | Respuesta de ejemplo |
+|---|---|---|
+| `FREQ <Hz>` | `FREQ?` | `FREQ 1.2E3` |
+| `AC_LEVEL <V>` | `AC_LEVEL?` | `AC_LEVEL 2.00` |
+| `MODE PAR\|SER` | `MODE?` | `MODE PAR` |
+| | `CAP?` `RES?` `IMP?` `PHASE?` | `C 9.8317E-9` `R 13.787E6` `Z 17.986E3` `p -89.9` |
+| | `DISS?` `Q?` `CURR?` `VOLTAGE?` | `D .001` `Q 771` `I .111E-3` `V 2.000` |
+| | `PARAM?` `TRIGGER?` `AVERAGE?` `RANGE_HOLD?` `DC_BIAS?` `BIAS_VOLT?` | |
+| | `*IDN?` `*ESR?` `*STB?` | |
+
+Comportamientos que el driver ya tiene en cuenta:
+
+1. **Tras `FREQ`, el equipo ignora durante ~1 s cualquier comando.** Responde
+   con una línea en blanco y marca `*ESR?` = 32. El driver espera 1,2 s.
+2. **Frecuencias discretas por debajo de ~400 Hz** (50, 60, 100, 120, 200,
+   300 Hz…). Por encima admite 2–3 cifras significativas. Con un valor no
+   admitido aplica el más cercano y marca ESR=32. El driver devuelve la
+   frecuencia realmente aplicada y el barrido descarta los puntos repetidos.
+3. **Magnitud fuera de rango → respuesta en blanco.** Por ejemplo, Rp y Q de
+   un capacitor casi ideal (D ≈ 0). El driver devuelve `NaN`.
+4. La fuente tiene impedancia interna (~100 Ω). A alta frecuencia la tensión
+   en el DUT cae, así que la teoría se compara con la **V medida**
+   (I = 2πf·C·Vx).
+
+## Resultado de la verificación (capacitor 10 nF, 1 V, 50 Hz–1 MHz)
+
+```
+C ajustada               : 9.7379 nF   (C a 1 kHz: 9.832 nF; nominal 10 nF)
+Pendiente log(I/V)-log(f): 0.9989      (ideal 1.000)
+Fase media               : -89.97°     (ideal -90°)
+VERIFICACIÓN: OK ✔
+```
+
+La corriente crece 20 dB/década, de 3,09 µA a 50 Hz a 9,87 mA a 1 MHz. Por
+encima de ~100 kHz se aplana porque la fuente ya no sostiene 1 V sobre una
+|Z| de pocas decenas de ohmios. La C aparente baja ligeramente a alta
+frecuencia, efecto típico de la inductancia de los cables. Los datos y el
+gráfico se guardan en `data/`.
+
+## Documentación
+
+* [`docs/INFORME_TECNICO.md`](docs/INFORME_TECNICO.md): modelo teórico (capacitor ideal y real,
+  fuente con resistencia interna, ajuste por mínimos cuadrados) y resultados experimentales.
+* [`docs/GUIA_TECNICA.md`](docs/GUIA_TECNICA.md): manual de usuario y guía del código
+  (arquitectura, clases, concurrencia, comandos del PM6306, cómo extender, problemas frecuentes).
+* [`labview/LEEME_LabVIEW.md`](labview/LEEME_LabVIEW.md): protocolo y VI de ejemplo para LabVIEW.

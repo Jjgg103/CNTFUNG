@@ -1,0 +1,57 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "CNTFUNG: Interfaz gráfica (Tkinter)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "cntfung",
+            "args": ["gui"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "CNTFUNG: Servidor LabVIEW (TCP 5025)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "cntfung",
+            "args": ["server"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "CNTFUNG: Prueba barrido capacitor 10 nF",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/sweep_capacitor_10nF.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "CNTFUNG: Prueba 10 nF (simulador, sin hardware)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/sweep_capacitor_10nF.py",
+            "args": ["--sim"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "CNTFUNG: Cliente de prueba LabVIEW",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/labview_client_test.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "CNTFUNG: Info del instrumento",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "cntfung",
+            "args": ["info"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        }
+    ]
+}
