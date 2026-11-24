@@ -1,8 +1,9 @@
 // Engenie: programa de línea de comandos.
 //
-//   engenie [--input FILE|-] [--output FILE|-] [--pretty] [--quiet]
+//   engenie [--input FILE|-] [--output FILE|-] [--pretty] [--quiet] [--classic]
 //   engenie --version
 //   engenie --demo                 # identifica un circuito sintético (prueba rápida)
+//   --classic                      # versión «classic»: solo circuitos RLC (R, L, C)
 //
 // Lee una petición JSON (stdin por defecto) y escribe la respuesta JSON
 // (stdout por defecto). El progreso se escribe en stderr, una línea por
@@ -24,8 +25,9 @@ using namespace engenie;
 namespace {
 
 void usage() {
-    std::cerr << "Uso: engenie [--input FILE|-] [--output FILE|-] [--pretty] [--quiet]\n"
-                 "       engenie --version | --demo | --help\n"
+    std::cerr << "Uso: engenie [--input FILE|-] [--output FILE|-] [--pretty] [--quiet] [--classic]\n"
+                 "       engenie --version | --demo [--classic] | --help\n"
+                 "  --classic  versión «classic»: identifica solo circuitos RLC (R, L, C)\n"
                  "Lee una petición JSON y escribe la respuesta JSON (ver docs/PROTOCOLO_JSON.md).\n";
 }
 
@@ -66,13 +68,14 @@ Json demoRequest() {
 
 int main(int argc, char** argv) {
     std::string input = "-", output = "-";
-    bool pretty = false, quiet = false, demo = false;
+    bool pretty = false, quiet = false, demo = false, classic = false;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         if ((a == "--input" || a == "-i") && i + 1 < argc) input = argv[++i];
         else if ((a == "--output" || a == "-o") && i + 1 < argc) output = argv[++i];
         else if (a == "--pretty") pretty = true;
         else if (a == "--quiet") quiet = true;
+        else if (a == "--classic") classic = true;
         else if (a == "--demo") { demo = true; pretty = true; }
         else if (a == "--version") { std::cout << kEngineName << ' ' << kEngineVersion << '\n'; return 0; }
         else if (a == "--help" || a == "-h") { usage(); return 0; }
@@ -87,6 +90,10 @@ int main(int argc, char** argv) {
             std::ifstream in(input);
             if (!in) { std::cerr << "No se puede abrir " << input << '\n'; return 2; }
             request = Json::parse(readAll(in));
+        }
+        if (classic) {
+            if (!request.contains("options") || !request.at("options").isObject()) request["options"] = Json::object();
+            request["options"]["mode"] = "classic";
         }
     } catch (const std::exception& e) {
         Json err = Json::object();

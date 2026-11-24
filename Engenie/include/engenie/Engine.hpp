@@ -6,6 +6,8 @@
 //   simulate  -> impedancia de un circuito en unas frecuencias
 //   validate  -> solo Kramers-Kronig
 //   info      -> versión, elementos y mutaciones disponibles
+// Versiones ("options.mode" en identify): "full" (defecto, R C L Q W) o
+// "classic" (solo circuitos RLC: R, L y C).
 // Formato completo en docs/PROTOCOLO_JSON.md.
 #pragma once
 

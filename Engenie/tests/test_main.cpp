@@ -211,6 +211,30 @@ TEST(identifica_circuito_sintetico) {
           Topology::fromExpression("Rs-p(Cinf,Rp,Q1)").canonical());
 }
 
+TEST(version_classic_solo_rlc) {
+    // las mutaciones classic nunca introducen CPE ni Warburg
+    for (const auto& n : MutationSet::classic().neighbours(Topology::fromExpression("R0-p(C1,R1)"))) {
+        const std::string e = n.toString();
+        CHECK(e.find('Q') == std::string::npos && e.find('W') == std::string::npos);
+    }
+    // datos de un RLC: el modo classic lo recupera y no usa más que R, L y C
+    auto data = synthetic("p(C1,R1-L1)", {{"C1", 1e-9}, {"R1", 50}, {"L1", 1e-3}}, 0.003);
+    SearchOptions so;
+    so.mode = SearchMode::Classic;
+    so.fit.starts = 4;
+    so.searchDepth = 1;
+    so.library = {"p(C1,R1-L1)", "R0-p(C1,R1,Q1)"};   // la segunda se descarta (Q1)
+    SearchReport rep = ModelSearch(so).run(data);
+    CHECK(rep.bestIndex >= 0);
+    for (const auto& r : rep.ranking)
+        for (const Element* e : r.circuit.elements()) CHECK(std::string("RLC").find(e->prefix()) != std::string::npos);
+    CHECK(Topology::fromExpression(rep.ranking[static_cast<std::size_t>(rep.bestIndex)].circuit.expression()).canonical() ==
+          Topology::fromExpression("p(C1,R1-L1)").canonical());
+    // protocolo: options.mode
+    Json bad = Engine().handle(Json::parse(R"J({"task":"identify","data":{"frequency":[1,2],"z_real":[1,1],"z_imag":[0,0]},"options":{"mode":"otro"}})J"));
+    CHECK(bad.at("status").asString() == "error");
+}
+
 // ---- protocolo ------------------------------------------------------------------------
 TEST(protocolo_errores_y_simulacion) {
     Engine e;

@@ -124,6 +124,19 @@ biblioteca (15 topologías) ─▶ ajustar en paralelo ─▶ ordenar por criter
   | `AddSeriesArc` | X → X-p(R,C), X-p(R,Q) |
   | `AddWarburg` | rama R de un paralelo → R-W |
 
+* **Versión «classic»** (`SearchOptions::mode = SearchMode::Classic`, opción
+  JSON `"mode": "classic"`): solo circuitos RLC. `ModelSearch` usa
+  `classicLibrary()` y `MutationSet::classic()` y fija
+  `allowedElements = "RLC"`, de modo que se descarta cualquier candidato con
+  Q o W (también los de una `library` propia). Mutaciones de esta versión:
+
+  | Clase | Transformación |
+  |---|---|
+  | `AddSeriesElement('R')`, `('L')`, `('C')` | X → R-X, L-X, C-X |
+  | `ParallelWithElement('R')`, `('C')`, `('L')` | elemento E → p(E,R), p(E,C), p(E,L) |
+  | `AddParallelBranch("RCL", "CL")` | p(…) → p(…,R), p(…,C), p(…,L), p(…,R-C), p(…,R-L) |
+  | `AddSeriesArc("CL")` | X → X-p(R,C), X-p(R,L) |
+
 * **Arranque en caliente:** el hijo hereda los valores ya ajustados del padre
   para los elementos que comparte con él. Los elementos nuevos parten de la
   estimación inicial.

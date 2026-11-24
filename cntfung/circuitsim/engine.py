@@ -323,7 +323,8 @@ class EngenieClient:
 
         Opciones (ver PROTOCOLO_JSON.md): ``search_depth``, ``beam_width``,
         ``max_params``, ``criterion`` ("aic"/"bic"), ``weighting``, ``starts``,
-        ``library`` (lista de expresiones), ``top``...
+        ``library`` (lista de expresiones), ``top``, ``mode`` ("full" o
+        "classic": solo circuitos RLC)...
         """
         return EngineResult(self.run(self.identify_request(spectrum, fmin, fmax, geometry, **options), progress))
 

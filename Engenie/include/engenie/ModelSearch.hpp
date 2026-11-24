@@ -10,6 +10,10 @@
 // 3. Cada candidato se ajusta por CNLS en paralelo (hilos) y se ordena por AIC
 //    o BIC. El mejor es el de menor criterio entre los IDENTIFICABLES (todos
 //    sus parámetros determinados por los datos).
+//
+// Versión «classic» (SearchMode::Classic): la misma búsqueda restringida a
+// circuitos RLC clásicos: classicLibrary() + MutationSet::classic() y
+// allowedElements = "RLC".
 #pragma once
 
 #include <functional>
@@ -60,6 +64,8 @@ public:
 class MutationSet {
 public:
     static MutationSet standard();
+    /// Solo R, L y C: sin CPE ni Warburg (versión «classic»).
+    static MutationSet classic();
     void add(std::unique_ptr<Mutation> m) { mutations_.push_back(std::move(m)); }
     std::vector<Topology> neighbours(const Topology& t) const;
     std::vector<std::string> names() const;
@@ -74,9 +80,16 @@ enum class Criterion { AIC, AICc, BIC };
 Criterion parseCriterion(const std::string& s);
 std::string toString(Criterion c);
 
+/// Versión del motor: «full» usa todos los elementos (R, C, L, Q, W);
+/// «classic» solo circuitos RLC clásicos (R, L, C).
+enum class SearchMode { Full, Classic };
+SearchMode parseMode(const std::string& s);
+std::string toString(SearchMode m);
+
 struct SearchOptions {
     FitOptions fit{};
-    std::vector<std::string> library;      // vacío -> defaultLibrary()
+    SearchMode mode = SearchMode::Full;     // versión del motor
+    std::vector<std::string> library;      // vacío -> biblioteca del modo
     bool useLibrary = true;
     int searchDepth = 2;                    // generaciones de mutaciones
     int beamWidth = 4;                      // modelos que se mutan en cada generación
@@ -87,6 +100,9 @@ struct SearchOptions {
     /// Parsimonia: entre los modelos identificables a menos de este Δ del mejor
     /// criterio se elige el de MENOS parámetros (regla habitual ΔAIC < 2).
     double parsimonyDelta = 2.0;
+    /// Letras de los elementos permitidos (vacío -> todos; en «classic», "RLC").
+    /// Los candidatos con otros elementos se descartan.
+    std::string allowedElements;
 };
 
 struct SearchReport {
@@ -101,8 +117,13 @@ class ModelSearch {
 public:
     using Progress = std::function<void(const std::string& stage, int done, int total)>;
 
-    explicit ModelSearch(SearchOptions options, MutationSet mutations = MutationSet::standard());
+    /// Usa las mutaciones del modo (standard() o classic()).
+    explicit ModelSearch(SearchOptions options);
+    ModelSearch(SearchOptions options, MutationSet mutations);
     static std::vector<std::string> defaultLibrary();
+    /// Biblioteca de la versión «classic» (solo R, L y C).
+    static std::vector<std::string> classicLibrary();
+    static std::vector<std::string> libraryFor(SearchMode mode);
 
     SearchReport run(const ImpedanceSpectrum& data, const Progress& progress = nullptr) const;
 

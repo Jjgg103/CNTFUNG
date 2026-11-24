@@ -69,6 +69,7 @@ Se usa **una** de estas dos formas:
 | `starts` | 8 | arranques por ajuste (el 1.º desde los valores iniciales) |
 | `seed` | 12345 | semilla de los arranques aleatorios (resultados reproducibles) |
 | `max_iterations` | 300 | iteraciones de Levenberg–Marquardt |
+| `mode` | `"full"` | versión del motor: `"full"` (R, C, L, Q, W) o `"classic"` (solo circuitos RLC: R, L, C; biblioteca y mutaciones propias, y se descartan las expresiones de `library` con Q o W) |
 | `criterion` | `"bic"` | `"bic"`, `"aicc"` o `"aic"` |
 | `parsimony_delta` | 2 | entre modelos a menos de Δ del mejor, se elige el de menos parámetros |
 | `use_library` | true | ajustar la biblioteca de topologías |
@@ -116,6 +117,7 @@ cae con una petición inválida.
 | `kk` | validación Kramers–Kronig (§2.3) |
 | `evaluated`, `failed` | circuitos ajustados / que fallaron |
 | `criterion` | criterio usado |
+| `mode` | versión usada (`"full"` o `"classic"`) |
 | `log` | bitácora (generaciones, parsimonia) |
 | `best` | **modelo elegido** (§2.2) + `interpretation` (§2.4) |
 | `best_rank` | su puesto en el ranking |
@@ -171,7 +173,8 @@ cae con una petición inválida.
 
 ### 2.7 `info`
 
-`{"elements": "C, L, Q, R, W", "mutations": [...], "library": [...], "threads": 12, "tasks": [...]}`
+`{"elements": "C, L, Q, R, W", "mutations": [...], "library": [...], "threads": 12, "tasks": [...],
+"modes": ["full", "classic"], "classic": {"elements": "C, L, R", "mutations": [...], "library": [...]}}`
 
 ## 3. Ejemplos
 

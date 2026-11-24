@@ -100,6 +100,7 @@ Json Engine::identify(const Json& req) const {
     ImpedanceSpectrum data = ImpedanceSpectrum::fromJson(req.at("data"));
     const Json& o = options(req);
     SearchOptions so;
+    so.mode = parseMode(o.get("mode", "full"));
     so.fit = readFitOptions(o);
     so.useLibrary = o.get("use_library", true);
     so.searchDepth = o.get("search_depth", 2);
@@ -137,6 +138,7 @@ Json Engine::identify(const Json& req) const {
     out["evaluated"] = rep.evaluated;
     out["failed"] = rep.failed;
     out["criterion"] = toString(so.criterion);
+    out["mode"] = toString(so.mode);
     out["log"] = Json(rep.log);
     if (rep.bestIndex < 0) throw std::runtime_error("Ningún circuito pudo ajustarse a los datos");
 
@@ -200,6 +202,12 @@ Json Engine::info() const {
     out["library"] = Json(ModelSearch::defaultLibrary());
     out["threads"] = static_cast<int>(std::thread::hardware_concurrency());
     out["tasks"] = Json(std::vector<std::string>{"identify", "fit", "simulate", "validate", "info"});
+    out["modes"] = Json(std::vector<std::string>{"full", "classic"});
+    Json classic = Json::object();
+    classic["elements"] = "C, L, R";
+    classic["mutations"] = Json(MutationSet::classic().names());
+    classic["library"] = Json(ModelSearch::classicLibrary());
+    out["classic"] = classic;
     return out;
 }
 

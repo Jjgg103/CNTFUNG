@@ -155,9 +155,12 @@ private:
     char type_;
 };
 
-/// Añade una rama a un paralelo existente: R, C, Q, R-C o R-Q.
+/// Añade una rama a un paralelo existente: un elemento suelto (R, C, Q...) o
+/// una rama R-X en serie (R-C, R-Q...).
 class AddParallelBranch final : public Mutation {
 public:
+    AddParallelBranch(std::string single, std::string withR)
+        : single_(std::move(single)), withR_(std::move(withR)) {}
     std::string name() const override { return "rama"; }
     std::vector<Topology> apply(const Topology& root) const override {
         std::vector<Topology> out;
@@ -169,13 +172,13 @@ public:
                     return k.kind == Topology::Kind::Element && k.name[0] == c;
                 });
             };
-            for (char c : {'R', 'C', 'Q'}) {
+            for (char c : single_) {
                 if (has(c)) continue;
                 Topology m = n;
                 m.children.push_back(Topology::element(freshName(root, c)));
                 v.push_back(m);
             }
-            for (char c : {'C', 'Q'}) {
+            for (char c : withR_) {
                 Topology m = n;
                 const std::string r = freshName(root, 'R');
                 m.children.push_back(Topology::series({Topology::element(r), Topology::element(freshName(root, c))}));
@@ -185,6 +188,8 @@ public:
         }, out);
         return out;
     }
+private:
+    std::string single_, withR_;
 };
 
 /// C -> Q (capacitor ideal a CPE)
@@ -202,19 +207,22 @@ public:
     }
 };
 
-/// Añade un arco p(R,C) o p(R,Q) en serie con todo el circuito.
+/// Añade un arco p(R,X) (X = C, Q, L...) en serie con todo el circuito.
 class AddSeriesArc final : public Mutation {
 public:
+    explicit AddSeriesArc(std::string types) : types_(std::move(types)) {}
     std::string name() const override { return "arco"; }
     std::vector<Topology> apply(const Topology& t) const override {
         std::vector<Topology> out;
-        for (char c : {'C', 'Q'}) {
+        for (char c : types_) {
             const std::string r = freshName(t, 'R');
             Topology arc = Topology::parallel({Topology::element(r), Topology::element(freshName(t, c))});
             out.push_back(Topology::series({t, arc}));
         }
         return out;
     }
+private:
+    std::string types_;
 };
 
 /// R (rama de un paralelo) -> R-W   (difusión, tipo Randles)
@@ -249,10 +257,23 @@ MutationSet MutationSet::standard() {
     s.add(std::make_unique<AddSeriesElement>('L'));
     s.add(std::make_unique<ParallelWithElement>('R'));
     s.add(std::make_unique<ParallelWithElement>('C'));
-    s.add(std::make_unique<AddParallelBranch>());
+    s.add(std::make_unique<AddParallelBranch>("RCQ", "CQ"));
     s.add(std::make_unique<CapacitorToCPE>());
-    s.add(std::make_unique<AddSeriesArc>());
+    s.add(std::make_unique<AddSeriesArc>("CQ"));
     s.add(std::make_unique<AddWarburg>());
+    return s;
+}
+
+MutationSet MutationSet::classic() {
+    MutationSet s;
+    s.add(std::make_unique<AddSeriesElement>('R'));
+    s.add(std::make_unique<AddSeriesElement>('L'));
+    s.add(std::make_unique<AddSeriesElement>('C'));
+    s.add(std::make_unique<ParallelWithElement>('R'));
+    s.add(std::make_unique<ParallelWithElement>('C'));
+    s.add(std::make_unique<ParallelWithElement>('L'));
+    s.add(std::make_unique<AddParallelBranch>("RCL", "CL"));
+    s.add(std::make_unique<AddSeriesArc>("CL"));
     return s;
 }
 
@@ -275,8 +296,17 @@ std::vector<std::string> MutationSet::names() const {
 // ==========================================================================
 //  ModelSearch
 // ==========================================================================
+ModelSearch::ModelSearch(SearchOptions options)
+    : ModelSearch(options, options.mode == SearchMode::Classic ? MutationSet::classic() : MutationSet::standard()) {}
+
 ModelSearch::ModelSearch(SearchOptions options, MutationSet mutations)
-    : opt_(std::move(options)), mutations_(std::move(mutations)) {}
+    : opt_(std::move(options)), mutations_(std::move(mutations)) {
+    if (opt_.mode == SearchMode::Classic && opt_.allowedElements.empty()) opt_.allowedElements = "RLC";
+}
+
+std::vector<std::string> ModelSearch::libraryFor(SearchMode mode) {
+    return mode == SearchMode::Classic ? classicLibrary() : defaultLibrary();
+}
 
 std::vector<std::string> ModelSearch::defaultLibrary() {
     return {
@@ -297,6 +327,34 @@ std::vector<std::string> ModelSearch::defaultLibrary() {
         "L1-R0-p(C1,R1,Q1)",
     };
 }
+
+std::vector<std::string> ModelSearch::classicLibrary() {
+    return {
+        "R1",                       // resistencia pura
+        "C1",                       // capacitor ideal
+        "L1",                       // inductor ideal
+        "R0-C1",                    // RC serie
+        "p(C1,R1)",                 // RC paralelo (capacitor con fuga)
+        "R0-L1",                    // RL serie (bobina real)
+        "p(L1,R1)",                 // RL paralelo
+        "R0-p(C1,R1)",              // RC paralelo + contactos
+        "R0-L1-C1",                 // RLC serie
+        "p(C1,L1)",                 // LC paralelo (tanque)
+        "p(C1,R1,L1)",              // RLC paralelo
+        "p(C1,R1-L1)",              // bobina real con capacidad parásita
+        "p(C1,R1,R2-C2)",           // Debye con elementos ideales
+        "p(C1,R1)-p(C2,R2)",        // dos arcos RC
+        "L1-R0-p(C1,R1)",           // RC con cables (inductancia parásita)
+    };
+}
+
+SearchMode parseMode(const std::string& s) {
+    if (s == "classic") return SearchMode::Classic;
+    if (s == "full" || s.empty()) return SearchMode::Full;
+    throw std::invalid_argument("Modo desconocido: " + s + " (use full o classic)");
+}
+
+std::string toString(SearchMode m) { return m == SearchMode::Classic ? "classic" : "full"; }
 
 Criterion parseCriterion(const std::string& s) {
     if (s == "aic") return Criterion::AIC;
@@ -372,6 +430,14 @@ SearchReport ModelSearch::run(const ImpedanceSpectrum& data, const Progress& pro
     auto admit = [&](const std::string& expr, std::vector<Candidate>& list, std::map<std::string, double> warm) {
         if (all.size() + list.size() >= opt_.maxCandidates) return;
         Topology t = Topology::fromExpression(expr);
+        if (!opt_.allowedElements.empty()) {
+            std::vector<std::string> names;
+            t.collectNames(names);
+            for (const auto& n : names)
+                if (opt_.allowedElements.find(n[0]) == std::string::npos)
+                    throw std::invalid_argument("el elemento " + n + " no está permitido (solo " +
+                                                opt_.allowedElements + ")");
+        }
         if (t.parameterCount() > maxP || t.isRedundant()) return;
         if (!seen.insert(t.canonical()).second) return;
         list.push_back({expr, std::move(warm)});
@@ -385,7 +451,7 @@ SearchReport ModelSearch::run(const ImpedanceSpectrum& data, const Progress& pro
     // -- generación 0: biblioteca --------------------------------------------
     std::vector<Candidate> gen;
     if (opt_.useLibrary)
-        for (const auto& e : opt_.library.empty() ? defaultLibrary() : opt_.library) {
+        for (const auto& e : opt_.library.empty() ? libraryFor(opt_.mode) : opt_.library) {
             try { admit(e, gen, {}); }
             catch (const std::exception& ex) { rep.log.push_back("Biblioteca: '" + e + "' ignorado: " + ex.what()); }
         }

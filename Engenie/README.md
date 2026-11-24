@@ -65,10 +65,21 @@ La GUI de Python también lo compila sola: si al pulsar **Implementar** no
 encuentra el ejecutable, ofrece compilarlo. También se puede usar
 *Motor → Compilar motor*.
 
+## Versión «classic» (solo RLC)
+
+Con `"mode": "classic"` en las opciones (o `--classic` en la línea de
+comandos, o *Versión del motor → Classic* en la GUI), el motor hace la misma
+búsqueda pero **solo con R, L y C**: sin CPE ni Warburg. Usa una biblioteca
+propia de 15 topologías RLC (RC, RL, RLC serie/paralelo, tanque LC, bobina
+real, Debye, dos arcos…) y mutaciones que solo añaden R, L o C. Sirve cuando
+se quiere un circuito con componentes reales. Con dispersión ancha (como la
+del hongo) necesita varios arcos RC para imitar un CPE.
+
 ## Usar
 
 ```bash
 ./cmake-build-release/engenie --demo                                   # datos sintéticos
+./cmake-build-release/engenie --classic -i examples/request_hongo_E4.json --pretty   # solo RLC
 ./cmake-build-release/engenie -i examples/request_hongo_E4.json --pretty
 cat peticion.json | ./cmake-build-release/engenie > respuesta.json
 ```

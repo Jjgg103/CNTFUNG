@@ -413,11 +413,13 @@ class EngineTab(ttk.Frame):
     """Pestaña «Motor Engenie»: opciones del motor C++, botón Implementar y bitácora."""
 
     CRITERIA = {"BIC (recomendado)": "bic", "AICc": "aicc", "AIC": "aic"}
+    MODES = {"Completa (R, C, L, CPE, Warburg)": "full", "Classic (solo RLC)": "classic"}
 
     def __init__(self, master, app: "CircuitSimulatorApp"):
         super().__init__(master, padding=6)
         self.app = app
         self.criterion_var = tk.StringVar(value=next(iter(self.CRITERIA)))
+        self.mode_var = tk.StringVar(value=next(iter(self.MODES)))
         self.depth_var = tk.IntVar(value=2)
         self.beam_var = tk.IntVar(value=4)
         self.maxp_var = tk.IntVar(value=8)
@@ -441,6 +443,9 @@ class EngineTab(ttk.Frame):
             ttk.Spinbox(o, from_=lo, to=hi, textvariable=var, width=5).grid(row=i, column=1, sticky="w")
         ttk.Checkbutton(o, text="Validar Kramers-Kronig y excluir puntos que lo violan",
                         variable=self.kk_var).grid(row=5, column=0, columnspan=2, sticky="w", pady=(4, 0))
+        ttk.Label(o, text="Versión del motor").grid(row=6, column=0, sticky="w", pady=(4, 0))
+        ttk.Combobox(o, textvariable=self.mode_var, values=list(self.MODES), state="readonly",
+                     width=28).grid(row=6, column=1, sticky="w", pady=(4, 0))
 
         g = ttk.LabelFrame(self, text="Geometría de la celda (opcional → εr, σ)", padding=6)
         g.pack(fill="x", pady=6)
@@ -474,7 +479,8 @@ class EngineTab(ttk.Frame):
         self.status_var.set(f"Motor: {b}" if b else "Motor no compilado: se compilará al pulsar Implementar.")
 
     def options(self) -> dict:
-        opts = {"criterion": self.CRITERIA[self.criterion_var.get()],
+        opts = {"mode": self.MODES[self.mode_var.get()],
+                "criterion": self.CRITERIA[self.criterion_var.get()],
                 "search_depth": int(self.depth_var.get()), "beam_width": int(self.beam_var.get()),
                 "max_params": int(self.maxp_var.get()), "starts": int(self.starts_var.get()),
                 "kk_validation": bool(self.kk_var.get()), "exclude_kk_outliers": bool(self.kk_var.get())}
