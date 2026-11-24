@@ -1,0 +1,20 @@
+{
+  "name": "Placas de cobre en aire (OK)",
+  "description": "Placas 28×28 mm a 0.11 mm sin muestra: capacitor casi ideal (teórico 63.14 pF).",
+  "expression": "p(C1,R1)",
+  "parameters": {
+    "C1": {
+      "value": 4.2000367191725786e-11,
+      "fixed": false,
+      "stderr": 7.253711011650026e-14
+    },
+    "R1": {
+      "value": 999999998611532.2,
+      "fixed": false,
+      "stderr": 0.00040925430254880606
+    }
+  },
+  "data_file": "docs/placas_aire_OK.csv",
+  "fmin": 100,
+  "fmax": null
+}

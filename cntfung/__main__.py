@@ -1,4 +1,4 @@
-"""Punto de entrada:  python -m cntfung {gui,server,info} [opciones]"""
+"""Punto de entrada:  python -m cntfung {gui,server,info,sim} [opciones]"""
 import argparse
 import logging
 
@@ -7,14 +7,21 @@ from . import open_meter
 
 def main():
     ap = argparse.ArgumentParser(prog="cntfung", description="Control del Fluke PM6306")
-    ap.add_argument("command", nargs="?", default="gui", choices=["gui", "server", "info"])
+    ap.add_argument("command", nargs="?", default="gui", choices=["gui", "server", "info", "sim"])
     ap.add_argument("--port", help="Puerto serie (por defecto: autodetección del FT232)")
     ap.add_argument("--addr", type=int, default=2, help="Dirección GPIB (por defecto 2)")
     ap.add_argument("--sim", action="store_true", help="Usar el simulador sin hardware")
     ap.add_argument("--host", default="0.0.0.0", help="Interfaz del servidor LabVIEW")
     ap.add_argument("--tcp-port", type=int, default=5025, help="Puerto TCP del servidor LabVIEW")
-    a = ap.parse_args()
+    a, rest = ap.parse_known_args()
+    if rest and a.command != "sim":
+        ap.error(f"argumentos no reconocidos: {' '.join(rest)}")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+    if a.command == "sim":
+        from .circuitsim.gui import main as sim_main
+        sim_main(rest)
+        return
 
     if a.command == "gui":
         from .gui import main as gui_main

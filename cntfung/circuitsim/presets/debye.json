@@ -1,0 +1,24 @@
+{
+  "name": "Debye (una relajación)",
+  "description": "Relajación dieléctrica de tiempo único τ = R1·C1.",
+  "expression": "p(Cinf,Rp,R1-C1)",
+  "parameters": {
+    "Cinf": {
+      "value": 1e-11,
+      "fixed": false
+    },
+    "Rp": {
+      "value": 1000000000.0,
+      "fixed": false
+    },
+    "R1": {
+      "value": 10000000.0,
+      "fixed": false
+    },
+    "C1": {
+      "value": 1e-11,
+      "fixed": false
+    }
+  },
+  "fmin": 0
+}

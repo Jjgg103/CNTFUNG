@@ -1,0 +1,35 @@
+{
+  "name": "Hongo E4 (medido)",
+  "description": "Rs: cables/contactos · Cinf: capacidad geométrica (alta f) · Rp: fuga de conducción DC · Q1: CPE de la dispersión dieléctrica del hongo (n≈0.6). Ajustado a 100 Hz–1 MHz.",
+  "expression": "Rs-p(Cinf,Rp,Q1)",
+  "parameters": {
+    "Rs": {
+      "value": 319.11368978857905,
+      "fixed": false,
+      "stderr": 83.48376259853067
+    },
+    "Cinf": {
+      "value": 1.4184823550673065e-11,
+      "fixed": false,
+      "stderr": 7.658285411988636e-14
+    },
+    "Rp": {
+      "value": 169891068.94155002,
+      "fixed": false,
+      "stderr": 8539609.053522207
+    },
+    "Q1.Q": {
+      "value": 1.792054308788883e-10,
+      "fixed": false,
+      "stderr": 1.7441808607653315e-11
+    },
+    "Q1.n": {
+      "value": 0.5987414915431502,
+      "fixed": false,
+      "stderr": 0.012035815492094292
+    }
+  },
+  "data_file": "docs/hongo_E4_impedancia.csv",
+  "fmin": 100,
+  "fmax": null
+}

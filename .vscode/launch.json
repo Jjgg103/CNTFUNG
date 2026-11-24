@@ -52,6 +52,32 @@
             "args": ["info"],
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal"
+        },
+        {
+            "name": "CNTFUNG: Simulador de circuitos equivalentes",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "cntfung.circuitsim",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "CNTFUNG: Ajuste del circuito equivalente (consola)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/fit_equivalent_circuit.py",
+            "args": ["docs/hongo_E4_impedancia.csv", "--compare", "--plot", "data/ajuste_hongo_E4.png"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "CNTFUNG: Pruebas del simulador (pytest)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["-q", "tests"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
         }
     ]
 }
