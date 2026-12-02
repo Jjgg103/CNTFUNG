@@ -5,6 +5,8 @@ from .sweep import FrequencySweep, SweepResult
 from .transport import PrologixGPIB, Transport, TransportError
 
 __version__ = "1.0.0"
+__author__ = "Juan José García Gil"
+__credits__ = ["Juan José García Gil", "Claude (Anthropic), asistente de desarrollo"]
 __all__ = ["PM6306", "Measurement", "InstrumentError", "SimulatedPM6306",
            "FrequencySweep", "SweepResult", "PrologixGPIB", "Transport", "TransportError"]
 

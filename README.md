@@ -1,5 +1,8 @@
 # CNTFUNG: controlador Python del medidor RCL Fluke PM6306
 
+**Autor:** Juan José García Gil, con la asistencia de Claude (Anthropic) en el desarrollo.
+© 2026 Juan José García Gil.
+
 El dispositivo USB **FTDI FT232 (0403:6001)** es un adaptador
 **Prologix GPIB‑USB** (`/dev/ttyUSB0`, firmware 6.107). En el bus GPIB, en la
 **dirección 2**, hay un **Fluke PM6306 Programmable Automatic RCL Meter**
@@ -136,6 +139,25 @@ encima de ~100 kHz se aplana porque la fuente ya no sostiene 1 V sobre una
 |Z| de pocas decenas de ohmios. La C aparente baja ligeramente a alta
 frecuencia, efecto típico de la inductancia de los cables. Los datos y el
 gráfico se guardan en `data/`.
+
+## Ejecutable para Windows 10/11
+
+`packaging/windows/build_windows.sh` genera `dist/CNTFUNG-windows-x64.zip` desde Linux. El paquete
+no requiere instalar Python y contiene `CNTFUNG.exe` (medidor), `Simulador.exe` (circuitos
+equivalentes), `engenie.exe` (motor C++), un Python 3.12 portátil en `runtime\` y `LEEME.txt`.
+Los `.exe` son lanzadores en C compilados con Zig. Llevan el autor en *Propiedades → Detalles* y
+ejecutan `runtime\pythonw.exe -I -m cntfung[.circuitsim]` con `CNTFUNG_HOME` = carpeta del
+programa.
+
+```bash
+pip install ziglang                                   # compilador C/C++ con destino Windows
+wine python-3.12.10-amd64.exe /quiet TargetDir='C:\Py312' Include_tcltk=1
+wine 'C:\Py312\python.exe' -m pip install pyserial numpy matplotlib scipy
+PYWIN=~/.wine/drive_c/Py312 ZIG="python -m ziglang" packaging/windows/build_windows.sh
+```
+
+PyInstaller no sirve con Wine 10: numpy ≥ 2 usa `ucrtbase.crealf`, que Wine no implementa. Por eso
+se empaqueta un Python portátil. En Windows real esa función existe.
 
 ## Documentación
 

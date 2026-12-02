@@ -37,10 +37,15 @@ from .model import EquivalentCircuit
 from .spectrum import ImpedanceSpectrum
 from .units import eng
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if os.environ.get("CNTFUNG_HOME"):          # paquete de Windows (lo fija CNTFUNG.exe / Simulador.exe)
+    PROJECT_ROOT = Path(os.environ["CNTFUNG_HOME"]).resolve()
+else:
+    PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ENGINE_DIR = PROJECT_ROOT / "Engenie"
 BUILD_DIRS = ["cmake-build-release", "cmake-build-debug", "build"]
 PROTOCOL_VERSION = 1
+# En Windows, evita que el motor abra una ventana de consola.
+_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 ProgressCallback = Callable[[str, int, int], None]
 LogCallback = Callable[[str], None]
@@ -187,6 +192,10 @@ class EngenieClient:
         env = os.environ.get("ENGENIE_BIN")
         if env and Path(env).is_file():
             return Path(env)
+        for name in ("engenie.exe", "engenie"):           # junto al ejecutable empaquetado
+            p = PROJECT_ROOT / name
+            if p.is_file() and os.access(p, os.X_OK):
+                return p
         for d in BUILD_DIRS:
             for name in ("engenie", "engenie.exe"):
                 p = ENGINE_DIR / d / name
@@ -264,7 +273,7 @@ class EngenieClient:
         payload = json.dumps(request, allow_nan=False, default=_json_default)
         proc = subprocess.Popen([str(self.binary), "--input", "-", "--output", "-"],
                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                text=True, encoding="utf-8")
+                                text=True, encoding="utf-8", creationflags=_NO_WINDOW)
         err_lines: list[str] = []
 
         def read_stderr():

@@ -1,5 +1,8 @@
 {
     "python.analysis.extraPaths": ["${workspaceFolder}"],
     "python.terminal.executeInFileDir": false,
-    "files.exclude": { "**/__pycache__": true }
+    "files.exclude": {
+        "**/__pycache__": true
+    },
+    "cmake.sourceDirectory": "/home/juan/CNTFUNG/Engenie"
 }

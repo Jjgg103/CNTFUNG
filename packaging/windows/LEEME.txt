@@ -1,0 +1,30 @@
+CNTFUNG @VERSION@ para Windows 10 / 11 (64 bits)
+===============================================
+
+Autor: Juan José García Gil
+Desarrollado por Juan José García Gil con la asistencia de Claude (Anthropic).
+© 2026 Juan José García Gil.
+
+No requiere instalar Python: trae su propio intérprete en la carpeta runtime\.
+Descomprima la carpeta CNTFUNG completa donde quiera (por ejemplo en
+Documentos) y ejecute:
+
+  CNTFUNG.exe     Interfaz del medidor Fluke PM6306 (barridos, lectura en vivo,
+                  prueba del capacitor de 10 nF).
+  Simulador.exe   Simulador y ajuste de circuitos equivalentes. El botón
+                  «Implementar» (F5) usa el motor engenie.exe.
+
+Opciones (desde una consola o un acceso directo):
+  CNTFUNG.exe --sim      interfaz con el instrumento simulado (sin hardware)
+  CNTFUNG.exe server     servidor para LabVIEW en TCP 5025, sin ventana
+                         (se detiene desde el Administrador de tareas)
+
+Hardware: el adaptador Prologix GPIB-USB usa el chip FTDI FT232. Windows 10/11
+suele instalar el controlador por sí solo; si no aparece un puerto COM, instale
+el controlador VCP de FTDI (ftdichip.com). El programa detecta el puerto.
+
+No separe los archivos: engenie.exe y la carpeta runtime\ deben quedar junto
+a los .exe. Los barridos se guardan por defecto en la carpeta data\.
+
+Si Windows SmartScreen avisa («Windows protegió su PC»), pulse «Más información»
+y luego «Ejecutar de todas formas». El programa no está firmado digitalmente.

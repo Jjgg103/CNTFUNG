@@ -1,5 +1,7 @@
 # Engenie: motor de identificación de circuitos equivalentes (C++20)
 
+**Autor:** Juan José García Gil, con la asistencia de Claude (Anthropic) en el desarrollo.
+
 **Engenie** recibe un barrido de impedancia (|Z|, fase o Z compleja frente a
 la frecuencia), medido con el Fluke PM6306, y **encuentra el circuito
 equivalente** que mejor lo explica. Para eso:

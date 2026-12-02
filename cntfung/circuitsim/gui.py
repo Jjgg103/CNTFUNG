@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import queue
 import threading
 import tkinter as tk
@@ -45,7 +46,10 @@ from .schematic import SchematicRenderer
 from .spectrum import ImpedanceSpectrum
 from .units import eng, parse_value
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if os.environ.get("CNTFUNG_HOME"):          # paquete de Windows (lo fija CNTFUNG.exe / Simulador.exe)
+    PROJECT_ROOT = Path(os.environ["CNTFUNG_HOME"]).resolve()
+else:
+    PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PRESET = "Hongo E4 (medido)"
 CANDIDATES = [
     "p(C1,R1)",
