@@ -30,10 +30,17 @@ cd ~/CNTFUNG
 pip install -r requirements.txt          # pyserial, numpy, matplotlib (Tkinter viene con Python)
 
 python3 -m cntfung                       # interfaz gráfica
-python3 -m cntfung server                # servidor LabVIEW (sin GUI), TCP 5025
+python3 -m cntfung server                # servidor LabVIEW (sin GUI), 127.0.0.1:5025
 python3 -m cntfung info                  # ajustes y una medida por consola
 python3 scripts/sweep_capacitor_10nF.py  # prueba con el capacitor de 10 nF
 # cualquier comando admite --sim (sin hardware), --port y --addr
+```
+
+Pruebas automáticas (sin hardware, con el simulador):
+
+```bash
+pip install pytest
+python3 -m pytest tests
 ```
 
 En VS Code, abra la carpeta (o `CNTFUNG.code-workspace`). En *Run and Debug*

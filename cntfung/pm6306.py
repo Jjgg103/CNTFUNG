@@ -20,7 +20,9 @@ from __future__ import annotations
 
 import logging
 import math
+import functools
 import re
+import threading
 import time
 from dataclasses import asdict, dataclass, field, fields
 
@@ -31,6 +33,21 @@ log = logging.getLogger(__name__)
 
 class InstrumentError(RuntimeError):
     """El instrumento rechazó un comando o no respondió."""
+
+
+def _atomic(method):
+    """Ejecuta el método con el cerrojo del medidor tomado.
+
+    La GUI y el servidor LabVIEW comparten el mismo PM6306 desde hilos
+    distintos. El cerrojo del transporte solo protege una consulta suelta; este
+    protege la operación entera (cambio de frecuencia + espera + lecturas), para
+    que otro hilo no cambie la frecuencia en medio de una medida.
+    """
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        with self.lock:
+            return method(self, *args, **kwargs)
+    return wrapper
 
 
 @dataclass
@@ -85,6 +102,8 @@ class PM6306:
     def __init__(self, transport: Transport, retries: int = 5):
         self.transport = transport
         self.retries = retries
+        # Reentrante: measure_at() llama a set_frequency() y measure(), que también lo toman
+        self.lock = threading.RLock()
         self._busy_until = 0.0
         self.transport.clear()
         self.identity = self.idn()
@@ -98,14 +117,17 @@ class PM6306:
         if delay > 0:
             time.sleep(delay)
 
+    @_atomic
     def idn(self) -> str:
         return self.raw_query("*IDN?")
 
+    @_atomic
     def clear_errors(self) -> int:
         self._wait_ready()
         reply = self.transport.query("*ESR?")
         return int(reply) if reply.strip().isdigit() else 0
 
+    @_atomic
     def check_errors(self, context: str = "") -> None:
         esr = self.clear_errors()
         if esr & 0b0011_0000:  # error de comando o de ejecución
@@ -115,6 +137,7 @@ class PM6306:
             raise InstrumentError(
                 f"Error de {'/'.join(kinds)} (ESR={esr}) en {context!r}")
 
+    @_atomic
     def write(self, command: str) -> None:
         self._wait_ready()
         self.transport.write(command)
@@ -122,6 +145,7 @@ class PM6306:
             self._busy_until = time.monotonic() + self.FREQ_BUSY_S
         self.check_errors(command)
 
+    @_atomic
     def raw_query(self, command: str, retries: int | None = None) -> str:
         """Consulta robusta: si el equipo está ocupado contesta en blanco;
         se espera, se limpia el error generado y se reintenta."""
@@ -153,9 +177,11 @@ class PM6306:
 
     # --------------------------------------------------------------- ajustes
     @property
+    @_atomic
     def frequency(self) -> float:
         return self._query_value("FREQ?")
 
+    @_atomic
     def set_frequency(self, hz: float) -> float:
         """Fija la frecuencia de prueba; devuelve la realmente aplicada
         (el equipo la redondea a 2-3 cifras significativas)."""
@@ -175,9 +201,11 @@ class PM6306:
         return actual
 
     @property
+    @_atomic
     def level(self) -> float:
         return self._query_value("AC_LEVEL?")
 
+    @_atomic
     def set_level(self, volts: float) -> float:
         if not self.LEVEL_MIN <= volts <= self.LEVEL_MAX:
             raise ValueError(f"Nivel fuera de rango (0.05 - 2 V): {volts}")
@@ -185,15 +213,18 @@ class PM6306:
         return self.level
 
     @property
+    @_atomic
     def mode(self) -> str:
         return self._query_word("MODE?")
 
+    @_atomic
     def set_mode(self, mode: str) -> None:
         mode = mode.upper()
         if mode not in self.MODES:
             raise ValueError(f"Modo debe ser {self.MODES}")
         self.write(f"MODE {mode}")
 
+    @_atomic
     def settings(self) -> dict:
         return {"frequency": self.frequency, "level": self.level,
                 "mode": self.mode, "param": self._query_word("PARAM?"),
@@ -202,6 +233,7 @@ class PM6306:
                 "range_hold": self._query_word("RANGE_HOLD?")}
 
     # ---------------------------------------------------------------- medida
+    @_atomic
     def read(self, quantity: str) -> float:
         """Lee una magnitud: voltage, current, impedance, phase, ..."""
         # Una magnitud fuera de rango (p.ej. R paralela > 10 MOhm a 50 Hz)
@@ -211,6 +243,7 @@ class PM6306:
         except InstrumentError:
             return math.nan
 
+    @_atomic
     def measure(self, quantities=None) -> Measurement:
         quantities = quantities or list(self.QUERIES)
         m = Measurement(frequency=self.frequency, level=self.level)
@@ -218,10 +251,12 @@ class PM6306:
             setattr(m, q, self.read(q))
         return m
 
+    @_atomic
     def measure_at(self, hz: float, quantities=None) -> Measurement:
         self.set_frequency(hz)          # incluye la espera de ~1 s del equipo
         self.read("impedance")          # descarta la primera lectura tras el cambio
         return self.measure(quantities)
 
+    @_atomic
     def close(self) -> None:
         self.transport.close()

@@ -147,9 +147,14 @@ medida* se actualizan solos.
 ### 3.5 Servidor LabVIEW
 
 La casilla **Servidor LabVIEW (TCP 5025)** abre el servidor mientras la GUI
-está abierta, en todas las interfaces (`0.0.0.0`). LabVIEW y la GUI pueden
-usar el equipo a la vez: las operaciones se serializan con un cerrojo
-(ver §9.4).
+está abierta, solo en este computador (`127.0.0.1`): el servidor no pide
+contraseña y acepta `RAW`, así que abrirlo a la red dejaría a cualquiera de la
+red manejar el equipo. Para usarlo desde otro computador, arranque
+`python3 -m cntfung server --host 0.0.0.0` sabiendo eso. LabVIEW y la GUI pueden
+usar el equipo a la vez: cada operación del medidor (una medida, un cambio de
+frecuencia con su espera y su lectura) se hace entera antes que la del otro
+(ver §9.4). Un barrido de LabVIEW y una medida de la GUI pueden alternarse
+entre puntos, pero nunca a mitad de uno.
 
 ---
 
@@ -167,7 +172,7 @@ python3 -m cntfung [gui|server|info] [--port P] [--addr N] [--sim]
 | `--port` | autodetección | Puerto serie del Prologix |
 | `--addr` | 2 | Dirección GPIB |
 | `--sim` | no | Simulador |
-| `--host` | 0.0.0.0 | Interfaz en la que escucha el servidor |
+| `--host` | 127.0.0.1 | Interfaz en la que escucha el servidor; `0.0.0.0` la abre a toda la red, sin contraseña |
 | `--tcp-port` | 5025 | Puerto TCP del servidor |
 
 ### 4.2 `scripts/sweep_capacitor_10nF.py`
@@ -197,8 +202,10 @@ Resumen. El detalle está en [`../labview/LEEME_LabVIEW.md`](../labview/LEEME_La
    del comando con `\n` → **TCP Read** en modo **CRLF** → interpretar el texto.
 3. Comandos principales: `IDN?`, `FREQ <Hz>`, `LEVEL <V>`, `MODE PAR|SER`,
    `READ <magnitud>`, `MEAS?`, `MEAS? <Hz>`, `SWEEP <f1> <f2> <n> [LOG|LIN]`
-   (devuelve n filas y luego `END`), `RAW` / `RAW?` (comandos nativos),
-   `QUIT`. Los errores llegan como `ERR <mensaje>`.
+   (envía cada fila en cuanto mide el punto y luego `END`), `RAW` / `RAW?`
+   (comandos nativos), `QUIT`. Los errores llegan como `ERR <mensaje>`; si un
+   `SWEEP` falla a mitad, la línea `ERR` sustituye a `END`. Todo es ASCII: los
+   mensajes llegan sin tildes.
 
 ---
 
@@ -444,12 +451,15 @@ CNTFUNG/
 
 ### 8.6 `labview_server.py`
 
-* `CommandInterpreter(meter)`: `execute(línea) -> list[str]`. Convierte el
-  comando en el nombre de un método (`MEAS?` → `cmd_MEAS_Q`, `*IDN?` →
-  `cmd_IDN_Q`) y lo llama dentro de un `Lock`. Cualquier excepción se devuelve
-  como `ERR …` y el servidor sigue funcionando.
+* `CommandInterpreter(meter)`: `execute_iter(línea)` genera las líneas de
+  respuesta en cuanto existen (en `SWEEP`, una por punto); `execute(línea) ->
+  list[str]` las junta. Convierte el comando en el nombre de un método (`MEAS?`
+  → `cmd_MEAS_Q`, `*IDN?` → `cmd_IDN_Q`) y lo llama dentro de un `Lock`.
+  Cualquier excepción se devuelve como `ERR …` y el servidor sigue funcionando.
+  Todas las líneas pasan por `to_ascii()`, que quita las tildes.
 * `LabVIEWServer(meter, host="127.0.0.1", port=5025)`: `ThreadingTCPServer`
-  con un hilo por cliente. `start_background()` lo ejecuta en un hilo
+  con un hilo por cliente. Avisa en el registro si escucha fuera de este
+  computador. `start_background()` lo ejecuta en un hilo
   *daemon*; para pararlo, `shutdown()` y `server_close()`.
 
 ### 8.7 `gui.py`
@@ -519,7 +529,8 @@ del anterior.
 | Recurso | Protección |
 |---|---|
 | Puerto serie | `PrologixGPIB._lock` (`RLock`): una transacción `write + ++read + readline` es atómica |
-| Secuencia de comandos del servidor | `CommandInterpreter._lock`: un comando de un cliente (por ejemplo un `SWEEP` completo) se ejecuta entero antes que el de otro |
+| Operaciones del medidor | `PM6306.lock` (`RLock`): cada método público (`measure`, `measure_at`, `set_frequency`, `raw_query`…) se ejecuta entero; la GUI y el servidor no se mezclan a mitad de una medida |
+| Secuencia de comandos del servidor | `CommandInterpreter._lock`: un comando de un cliente (por ejemplo un `SWEEP` completo) se ejecuta entero antes que el de otro cliente de LabVIEW. No bloquea a la GUI, que puede medir entre dos puntos del barrido |
 | GUI | Tkinter **no** es seguro entre hilos. Todo acceso al equipo se hace en hilos de trabajo (`run_job`, `SweepFrame._worker`), que solo publican en `CNTFUNGApp.events` (`queue.Queue`). `_poll_events()` vacía la cola cada 100 ms en el hilo de Tk y actualiza los widgets |
 | Detención del barrido | `threading.Event` en `FrequencySweep` |
 

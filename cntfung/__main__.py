@@ -11,7 +11,9 @@ def main():
     ap.add_argument("--port", help="Puerto serie (por defecto: autodetección del FT232)")
     ap.add_argument("--addr", type=int, default=2, help="Dirección GPIB (por defecto 2)")
     ap.add_argument("--sim", action="store_true", help="Usar el simulador sin hardware")
-    ap.add_argument("--host", default="0.0.0.0", help="Interfaz del servidor LabVIEW")
+    ap.add_argument("--host", default="127.0.0.1",
+                    help="Interfaz del servidor LabVIEW (por defecto solo este computador; "
+                         "0.0.0.0 la abre a toda la red, sin contraseña)")
     ap.add_argument("--tcp-port", type=int, default=5025, help="Puerto TCP del servidor LabVIEW")
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")

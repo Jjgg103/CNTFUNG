@@ -368,9 +368,10 @@ class CNTFUNGApp(tk.Tk):
                 self.srv_var.set(False)
                 messagebox.showwarning("LabVIEW", "Conecte primero el instrumento.")
                 return
-            self.server = LabVIEWServer(self.meter, host="0.0.0.0")
+            # Solo este computador: el servidor no tiene contraseña y acepta RAW
+            self.server = LabVIEWServer(self.meter, host="127.0.0.1")
             self.server.start_background()
-            self.set_status("Servidor LabVIEW escuchando en el puerto 5025")
+            self.set_status("Servidor LabVIEW escuchando en 127.0.0.1:5025")
         elif self.server:
             self.server.shutdown()
             self.server.server_close()

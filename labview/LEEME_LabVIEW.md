@@ -10,10 +10,13 @@ ni el driver del Prologix, ni la GUI de Python.
 
 ```bash
 cd ~/CNTFUNG
-python3 -m cntfung server                   # escucha en 0.0.0.0:5025
+python3 -m cntfung server                   # escucha en 127.0.0.1:5025 (solo este PC)
 python3 -m cntfung server --tcp-port 6000   # otro puerto
 python3 -m cntfung server --sim             # sin hardware (simulador)
 ```
+
+Para usarlo desde otro computador: `--host 0.0.0.0`. El servidor no pide
+contraseña y acepta `RAW`, así que cualquiera de la red podría manejar el equipo.
 
 En VS Code: *Run and Debug* → **CNTFUNG: Servidor LabVIEW (TCP 5025)**.
 También se puede activar desde la GUI con la casilla *Servidor LabVIEW*.
@@ -34,7 +37,7 @@ línea terminada en `\n`. Los errores empiezan por `ERR`.
 | `MEAS?`                     | una fila CSV con todas las magnitudes      |
 | `MEAS? 1000`                | fija 1 kHz, espera y devuelve la fila CSV  |
 | `HEADER?`                   | nombres de las columnas del CSV            |
-| `SWEEP 50 1e6 31 LOG`       | 31 filas CSV y después la línea `END`      |
+| `SWEEP 50 1e6 31 LOG`       | 31 filas CSV, cada una al medir su punto, y después `END` (o `ERR …` si falla) |
 | `RAW FREQ 500`              | `OK` (comando nativo del PM6306)           |
 | `RAW? CAP?`                 | `C 9.8317E-9` (consulta nativa)            |
 | `QUIT`                      | cierra la conexión                         |
