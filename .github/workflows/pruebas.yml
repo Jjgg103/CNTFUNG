@@ -1,0 +1,39 @@
+# Compila el motor C++ de Engenie, corre sus pruebas y luego las de Python con el
+# simulador del PM6306 (ninguna prueba abre un puerto serie).
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Herramientas de compilación
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Compilar el motor Engenie
+        working-directory: Engenie
+        run: |
+          cmake --preset release
+          cmake --build --preset release
+
+      - name: Pruebas del motor (ctest)
+        working-directory: Engenie
+        run: ctest --preset release
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dependencias de Python
+        run: pip install -r requirements.txt pytest
+
+      - name: Pruebas de Python
+        env:
+          MPLBACKEND: Agg
+        run: python -m pytest -q
