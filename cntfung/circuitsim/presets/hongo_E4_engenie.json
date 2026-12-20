@@ -1,0 +1,43 @@
+{
+  "name": "Hongo E4 (Engenie)",
+  "description": "Identificado por el motor Engenie (BIC, 300 Hz excluido por Kramers-Kronig). R0: cables/contactos · C1: capacidad geométrica · R1-W1: conducción DC limitada por difusión iónica · Q1: dispersión dieléctrica (n≈0.61).",
+  "expression": "R0-p(C1,R1-W1,Q1)",
+  "parameters": {
+    "R0": {
+      "value": 292.64174854571,
+      "fixed": false,
+      "stderr": 23.3029276817749
+    },
+    "C1": {
+      "value": 1.41129256512815e-11,
+      "fixed": false,
+      "stderr": 2.7737871078884e-14
+    },
+    "R1": {
+      "value": 155484929.853055,
+      "fixed": false,
+      "stderr": 6489712.04832177
+    },
+    "W1": {
+      "value": 215513814.86398,
+      "fixed": false,
+      "stderr": 63794523.7480238
+    },
+    "Q1.Q": {
+      "value": 1.57049400203394e-10,
+      "fixed": false,
+      "stderr": 8.20500155786826e-12
+    },
+    "Q1.n": {
+      "value": 0.614795940169387,
+      "fixed": false,
+      "stderr": 0.00572357114093869
+    }
+  },
+  "data_file": "docs/hongo_E4_impedancia.csv",
+  "fmin": 100,
+  "fmax": null,
+  "excluded_frequencies": [
+    300
+  ]
+}

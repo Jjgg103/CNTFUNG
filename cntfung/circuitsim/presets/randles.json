@@ -1,0 +1,24 @@
+{
+  "name": "Randles",
+  "description": "Electrodo/electrolito: R0 solución, Cdl doble capa, Rct transferencia de carga, W1 difusión.",
+  "expression": "R0-p(Cdl,Rct-W1)",
+  "parameters": {
+    "R0": {
+      "value": 100.0,
+      "fixed": false
+    },
+    "Cdl": {
+      "value": 1e-06,
+      "fixed": false
+    },
+    "Rct": {
+      "value": 10000.0,
+      "fixed": false
+    },
+    "W1": {
+      "value": 10000.0,
+      "fixed": false
+    }
+  },
+  "fmin": 0
+}

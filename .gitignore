@@ -3,3 +3,14 @@ __pycache__/
 .venv/
 data/*.csv
 data/*.png
+Engenie/cmake-build-*/
+build/
+dist/
+
+# LaTeX (informe)
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.toc

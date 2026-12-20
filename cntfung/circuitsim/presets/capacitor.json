@@ -1,0 +1,16 @@
+{
+  "name": "Capacitor con fuga",
+  "description": "C ideal en paralelo con una resistencia de fuga.",
+  "expression": "p(C1,R1)",
+  "parameters": {
+    "C1": {
+      "value": 1e-11,
+      "fixed": false
+    },
+    "R1": {
+      "value": 1000000000.0,
+      "fixed": false
+    }
+  },
+  "fmin": 0
+}

@@ -1,0 +1,1151 @@
+{
+  "engine": "Engenie",
+  "version": "1.0.0",
+  "protocol": 1,
+  "task": "identify",
+  "status": "ok",
+  "points_used": 28,
+  "points_total": 31,
+  "kk": {
+    "valid": true,
+    "n_elements": 15,
+    "mu": 0.825627061407854,
+    "rms_pct": 0.85677398034593,
+    "max_pct": 5.28439751309637,
+    "frequency": [100, 120, 200, 300, 400, 500, 700, 1000, 1400, 1900, 2600, 3700, 5100, 7100, 9800, 13700, 19000, 26500, 36800, 51300, 71300, 99200, 138000, 192000, 267000, 371000, 517000, 719000, 1000000],
+    "residual_real_pct": [0.0740013554939627, 0.0930553018981439, 2.2406108593719, -5.28439751309637, 0.826719010558398, 0.401073722710161, -0.100410776786018, -0.413452166741647, 0.0651089238926541, 0.264242634345775, 0.17336401325042, 0.0106816647474454, -0.187637661879693, 0.0827709798343232, 0.0486796017984837, 0.0776445828840861, 0.0433553375510263, 0.159948699102562, 0.0889471462057893, 0.0873542766542676, 0.12424686593901, 0.0687523392617087, -0.0162786200291551, 0.148870784650644, -0.0654338493791864, -0.126142164838934, 0.0445791195761072, -0.0449345443188871, 0.0158002742368388],
+    "residual_imag_pct": [-0.689633439974915, 0.811596317476612, 0.646948991977918, 2.04335942911325, -1.06832554570719, -0.85022580130917, -0.703972692863855, -0.30297118975985, 0.0741725500660753, 0.00268765170822472, -0.150963309698065, -0.16292593240139, 0.00769892033680023, 0.00479573237132588, 0.0134234422911689, -0.162222908467625, -0.10592910486368, -0.0209502849714243, 0.0681684111430936, 0.0465990126112406, -0.0427198170510124, 0.0618672079541995, 0.160708243751679, 0.00735264170060915, 0.0935629924566718, 0.0670562004460989, -0.0354896217994749, -0.0223310333680052, 0.00100885946051811],
+    "suspect_frequencies": [300]
+  },
+  "excluded_frequencies": [300],
+  "evaluated": 73,
+  "failed": 0,
+  "criterion": "bic",
+  "log": ["Biblioteca: 15 topologías ajustadas", "Generación 1: 29 topologías nuevas a partir de los 4 mejores", "Generación 2: 29 topologías nuevas a partir de los 4 mejores"],
+  "best": {
+    "expression": "R0-p(C1,R1-W1,Q1)",
+    "parameters": {
+      "R0": {
+        "value": 292.64174854571,
+        "stderr": 23.3029276817749,
+        "unit": "Ω",
+        "fixed": false
+      },
+      "C1": {
+        "value": 1.41129256512815e-11,
+        "stderr": 2.7737871078884e-14,
+        "unit": "F",
+        "fixed": false
+      },
+      "R1": {
+        "value": 155484929.853055,
+        "stderr": 6489712.04832177,
+        "unit": "Ω",
+        "fixed": false
+      },
+      "W1": {
+        "value": 215513814.86398,
+        "stderr": 63794523.7480238,
+        "unit": "Ω·s^-½",
+        "fixed": false
+      },
+      "Q1.Q": {
+        "value": 1.57049400203394e-10,
+        "stderr": 8.20500155786826e-12,
+        "unit": "S·sⁿ",
+        "fixed": false
+      },
+      "Q1.n": {
+        "value": 0.614795940169387,
+        "stderr": 0.00572357114093869,
+        "unit": "",
+        "fixed": false
+      }
+    },
+    "success": true,
+    "message": "cambio de costo < ftol",
+    "chi2": 0.000411510427559943,
+    "reduced_chi2": 8.23020855119885e-06,
+    "aic": -649.977561758183,
+    "aicc": -648.263276043897,
+    "bic": -637.825451613772,
+    "n_points": 28,
+    "n_params": 6,
+    "identifiable": true,
+    "iterations": 7,
+    "errors": {
+      "modulus_pct": 0.356626084623836,
+      "phase_deg": 0.080528180425513,
+      "cp_pct": 0.356514143155731,
+      "rp_median_pct": 0.885366261813358,
+      "dissipation": 0.00149640637109464
+    },
+    "warnings": [],
+    "interpretation": {
+      "roles": [
+        {
+          "element": "R0",
+          "kind": "resistencia",
+          "role": "Resistencia en serie",
+          "detail": "cables, contactos o electrolito: 292.6 Ω"
+        },
+        {
+          "element": "C1",
+          "kind": "capacitor",
+          "role": "Capacidad geométrica (alta frecuencia)",
+          "detail": "14.11 pF: polarización rápida (electrónica/atómica)"
+        },
+        {
+          "element": "R1-W1",
+          "kind": "rama R-W",
+          "role": "Transferencia de carga + difusión (Randles)",
+          "detail": "Rct = 155.5 MΩ"
+        },
+        {
+          "element": "Q1",
+          "kind": "CPE",
+          "role": "Polarización lenta distribuida (CPE)",
+          "detail": "n = 0.614: dispersión dieléctrica ancha (respuesta universal de Jonscher, muchos tiempos de relajación)"
+        }
+      ],
+      "characteristic_frequencies": [
+        {
+          "between": "C1 ‖ Q1",
+          "frequency_hz": 49.8867967996614,
+          "meaning": "por debajo la polarización lenta (CPE) supera a la capacidad geométrica"
+        },
+        {
+          "between": "R0 · C1",
+          "frequency_hz": 38536014.3435555,
+          "meaning": "por encima la resistencia en serie domina (sube D a alta frecuencia)"
+        }
+      ],
+      "material": [],
+      "summary": ["Topología: R0-p(C1,R1-W1,Q1)", "R0: Resistencia en serie", "C1: Capacidad geométrica (alta frecuencia)", "R1-W1: Transferencia de carga + difusión (Randles)", "Q1: Polarización lenta distribuida (CPE)"]
+    }
+  },
+  "best_rank": 2,
+  "ranking": [
+    {
+      "expression": "L1-R0-p(C1,R1-W1,R2-Q1)",
+      "parameters": {
+        "L1": {
+          "value": 2.09003928819648e-05,
+          "stderr": 4.83337349351094e-06,
+          "unit": "H",
+          "fixed": false
+        },
+        "R0": {
+          "value": 271.768362969481,
+          "stderr": 20.8833707646716,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C1": {
+          "value": 1.40304468562707e-11,
+          "stderr": 3.1858526176354e-14,
+          "unit": "F",
+          "fixed": false
+        },
+        "R1": {
+          "value": 146601016.992994,
+          "stderr": 5399667.74871568,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "W1": {
+          "value": 279729648.881834,
+          "stderr": 50817241.5301748,
+          "unit": "Ω·s^-½",
+          "fixed": false
+        },
+        "R2": {
+          "value": 1.00000000230256e-300,
+          "stderr": null,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 1.42766342265204e-10,
+          "stderr": 7.14483741811858e-12,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.626285840235535,
+          "stderr": 0.00562066012249936,
+          "unit": "",
+          "fixed": false
+        }
+      },
+      "success": true,
+      "message": "cambio de costo < ftol",
+      "chi2": 0.000296330034637552,
+      "reduced_chi2": 6.17354238828234e-06,
+      "aic": -664.365752282853,
+      "aicc": -661.301922495619,
+      "bic": -648.162938756972,
+      "n_points": 28,
+      "n_params": 8,
+      "identifiable": false,
+      "iterations": 15,
+      "errors": {
+        "modulus_pct": 0.280186959096657,
+        "phase_deg": 0.094702585973884,
+        "cp_pct": 0.282141045966355,
+        "rp_median_pct": 1.914177443889,
+        "dissipation": 0.00173054573720053
+      },
+      "warnings": ["R2 en el límite inferior: no determinado por los datos"],
+      "rank": 1,
+      "delta": 0
+    },
+    {
+      "expression": "R0-p(C1,R1-W1,Q1)",
+      "parameters": {
+        "R0": {
+          "value": 292.64174854571,
+          "stderr": 23.3029276817749,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C1": {
+          "value": 1.41129256512815e-11,
+          "stderr": 2.7737871078884e-14,
+          "unit": "F",
+          "fixed": false
+        },
+        "R1": {
+          "value": 155484929.853055,
+          "stderr": 6489712.04832177,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "W1": {
+          "value": 215513814.86398,
+          "stderr": 63794523.7480238,
+          "unit": "Ω·s^-½",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 1.57049400203394e-10,
+          "stderr": 8.20500155786826e-12,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.614795940169387,
+          "stderr": 0.00572357114093869,
+          "unit": "",
+          "fixed": false
+        }
+      },
+      "success": true,
+      "message": "cambio de costo < ftol",
+      "chi2": 0.000411510427559943,
+      "reduced_chi2": 8.23020855119885e-06,
+      "aic": -649.977561758183,
+      "aicc": -648.263276043897,
+      "bic": -637.825451613772,
+      "n_points": 28,
+      "n_params": 6,
+      "identifiable": true,
+      "iterations": 7,
+      "errors": {
+        "modulus_pct": 0.356626084623836,
+        "phase_deg": 0.080528180425513,
+        "cp_pct": 0.356514143155731,
+        "rp_median_pct": 0.885366261813358,
+        "dissipation": 0.00149640637109464
+      },
+      "warnings": [],
+      "rank": 2,
+      "delta": 10.3374871432003
+    },
+    {
+      "expression": "R0-p(C1,R1,Q1)-p(R2,C2)",
+      "parameters": {
+        "R0": {
+          "value": 290.225386784574,
+          "stderr": 23.7555679514176,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C1": {
+          "value": 1.58808427951408e-11,
+          "stderr": 1.2927165867681e-12,
+          "unit": "F",
+          "fixed": false
+        },
+        "R1": {
+          "value": 102278374.205235,
+          "stderr": 33053940.4617277,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 2.03880968871634e-10,
+          "stderr": 3.17251555968249e-11,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.613853291260518,
+          "stderr": 0.00564003659485394,
+          "unit": "",
+          "fixed": false
+        },
+        "R2": {
+          "value": 56104664.617682,
+          "stderr": 17710844.9888088,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C2": {
+          "value": 1.26382704378593e-10,
+          "stderr": 8.29593578919463e-11,
+          "unit": "F",
+          "fixed": false
+        }
+      },
+      "success": true,
+      "message": "cambio de costo < ftol",
+      "chi2": 0.000405406636550106,
+      "reduced_chi2": 8.27360482755319e-06,
+      "aic": -648.814412088658,
+      "aicc": -646.481078755324,
+      "bic": -634.636950253512,
+      "n_points": 28,
+      "n_params": 7,
+      "identifiable": true,
+      "iterations": 12,
+      "errors": {
+        "modulus_pct": 0.355104123752761,
+        "phase_deg": 0.0782678086787825,
+        "cp_pct": 0.356603641888704,
+        "rp_median_pct": 0.967164129376006,
+        "dissipation": 0.00142955724959806
+      },
+      "warnings": [],
+      "rank": 3,
+      "delta": 13.5259885034607
+    },
+    {
+      "expression": "R0-p(C1,R2,R1-W1,Q1)",
+      "parameters": {
+        "R0": {
+          "value": 287.976764812646,
+          "stderr": 24.9353966311049,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C1": {
+          "value": 1.40975014498685e-11,
+          "stderr": 4.05556536699907e-14,
+          "unit": "F",
+          "fixed": false
+        },
+        "R2": {
+          "value": 203313947.267597,
+          "stderr": 46818389.1156755,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "R1": {
+          "value": 473842803.287564,
+          "stderr": 154830401.528328,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "W1": {
+          "value": 5644930026.88916,
+          "stderr": 8882847793.42119,
+          "unit": "Ω·s^-½",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 1.48718967880789e-10,
+          "stderr": 1.76658665835629e-11,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.620108859040218,
+          "stderr": 0.0117551922974959,
+          "unit": "",
+          "fixed": false
+        }
+      },
+      "success": true,
+      "message": "cambio de costo < ftol",
+      "chi2": 0.000407237517765534,
+      "reduced_chi2": 8.31096975031702e-06,
+      "aic": -648.562076497492,
+      "aicc": -646.228743164159,
+      "bic": -634.384614662346,
+      "n_points": 28,
+      "n_params": 7,
+      "identifiable": false,
+      "iterations": 54,
+      "errors": {
+        "modulus_pct": 0.356377169228836,
+        "phase_deg": 0.0777401664450937,
+        "cp_pct": 0.357118874509777,
+        "rp_median_pct": 0.972955596883116,
+        "dissipation": 0.00143836955842975
+      },
+      "warnings": ["W1 mal determinado (incertidumbre > 100 %)"],
+      "rank": 4,
+      "delta": 13.7783240946262
+    },
+    {
+      "expression": "R0-p(C1,R1-p(W1,R2),Q1)",
+      "parameters": {
+        "R0": {
+          "value": 287.976754038486,
+          "stderr": 24.9353986966686,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C1": {
+          "value": 1.40975014128214e-11,
+          "stderr": 4.05556721790096e-14,
+          "unit": "F",
+          "fixed": false
+        },
+        "R1": {
+          "value": 142269609.571264,
+          "stderr": 26890110.2134277,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "W1": {
+          "value": 508879892.630738,
+          "stderr": 685636267.073708,
+          "unit": "Ω·s^-½",
+          "fixed": false
+        },
+        "R2": {
+          "value": 61044274.486714,
+          "stderr": 27620299.397317,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 1.48718947048996e-10,
+          "stderr": 1.76658789194956e-11,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.620108872429771,
+          "stderr": 0.011755201039926,
+          "unit": "",
+          "fixed": false
+        }
+      },
+      "success": true,
+      "message": "cambio de costo < ftol",
+      "chi2": 0.000407237517765544,
+      "reduced_chi2": 8.31096975031722e-06,
+      "aic": -648.562076497491,
+      "aicc": -646.228743164157,
+      "bic": -634.384614662345,
+      "n_points": 28,
+      "n_params": 7,
+      "identifiable": false,
+      "iterations": 12,
+      "errors": {
+        "modulus_pct": 0.356377170866977,
+        "phase_deg": 0.0777401640007674,
+        "cp_pct": 0.357118877361522,
+        "rp_median_pct": 0.972955929125124,
+        "dissipation": 0.0014383695248431
+      },
+      "warnings": ["W1 mal determinado (incertidumbre > 100 %)"],
+      "rank": 5,
+      "delta": 13.7783240946276
+    },
+    {
+      "expression": "L1-R0-p(C1,R1-W1,Q1)",
+      "parameters": {
+        "L1": {
+          "value": 4.76087713076107e-19,
+          "stderr": null,
+          "unit": "H",
+          "fixed": false
+        },
+        "R0": {
+          "value": 292.64174854206,
+          "stderr": 23.5395116948668,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C1": {
+          "value": 1.41129256512766e-11,
+          "stderr": 2.80194810663513e-14,
+          "unit": "F",
+          "fixed": false
+        },
+        "R1": {
+          "value": 155484929.85522,
+          "stderr": 6555599.14002628,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "W1": {
+          "value": 215513814.823185,
+          "stderr": 64442200.4968709,
+          "unit": "Ω·s^-½",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 1.57049400204096e-10,
+          "stderr": 8.28830320470624e-12,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.614795940169356,
+          "stderr": 0.00578167995446648,
+          "unit": "",
+          "fixed": false
+        }
+      },
+      "success": true,
+      "message": "cambio de costo < ftol",
+      "chi2": 0.00041151042755993,
+      "reduced_chi2": 8.39817199101897e-06,
+      "aic": -647.977561758185,
+      "aicc": -645.644228424851,
+      "bic": -633.800099923039,
+      "n_points": 28,
+      "n_params": 7,
+      "identifiable": false,
+      "iterations": 7,
+      "errors": {
+        "modulus_pct": 0.356626084620685,
+        "phase_deg": 0.0805281804301069,
+        "cp_pct": 0.356514143151683,
+        "rp_median_pct": 0.885366261849907,
+        "dissipation": 0.00149640637120498
+      },
+      "warnings": ["L1 mal determinado (incertidumbre > 100 %)"],
+      "rank": 6,
+      "delta": 14.3628388339337
+    },
+    {
+      "expression": "R0-p(C1,R1-p(W1,C2),Q1)",
+      "parameters": {
+        "R0": {
+          "value": 292.641748468165,
+          "stderr": 23.5395116950061,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C1": {
+          "value": 1.41129256510272e-11,
+          "stderr": 2.80194810695127e-14,
+          "unit": "F",
+          "fixed": false
+        },
+        "R1": {
+          "value": 155484929.765565,
+          "stderr": 6555599.13624136,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "W1": {
+          "value": 215513815.720511,
+          "stderr": 64442200.4352993,
+          "unit": "Ω·s^-½",
+          "fixed": false
+        },
+        "C2": {
+          "value": 1.39953331009108e-121,
+          "stderr": null,
+          "unit": "F",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 1.57049400101419e-10,
+          "stderr": 8.28830320104872e-12,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.614795940237598,
+          "stderr": 0.00578167995541674,
+          "unit": "",
+          "fixed": false
+        }
+      },
+      "success": true,
+      "message": "cambio de costo < ftol",
+      "chi2": 0.000411510427559938,
+      "reduced_chi2": 8.39817199101915e-06,
+      "aic": -647.977561758183,
+      "aicc": -645.64422842485,
+      "bic": -633.800099923037,
+      "n_points": 28,
+      "n_params": 7,
+      "identifiable": false,
+      "iterations": 15,
+      "errors": {
+        "modulus_pct": 0.356626084664912,
+        "phase_deg": 0.0805281803659068,
+        "cp_pct": 0.356514143171809,
+        "rp_median_pct": 0.885366261595633,
+        "dissipation": 0.00149640636979822
+      },
+      "warnings": ["C2 mal determinado (incertidumbre > 100 %)"],
+      "rank": 7,
+      "delta": 14.3628388339348
+    },
+    {
+      "expression": "R0-p(C1,R1-W1,R2-Q1)",
+      "parameters": {
+        "R0": {
+          "value": 292.64174856692,
+          "stderr": 23.5395116927789,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C1": {
+          "value": 1.41129256513567e-11,
+          "stderr": 2.80194810470681e-14,
+          "unit": "F",
+          "fixed": false
+        },
+        "R1": {
+          "value": 155484929.876642,
+          "stderr": 6555599.13980431,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "W1": {
+          "value": 215513814.6326,
+          "stderr": 64442200.5214307,
+          "unit": "Ω·s^-½",
+          "fixed": false
+        },
+        "R2": {
+          "value": 1.00000000230256e-300,
+          "stderr": null,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 1.57049400232018e-10,
+          "stderr": 8.28830320190395e-12,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.614795940150001,
+          "stderr": 0.00578167995098393,
+          "unit": "",
+          "fixed": false
+        }
+      },
+      "success": true,
+      "message": "cambio de costo < ftol",
+      "chi2": 0.000411510427559941,
+      "reduced_chi2": 8.3981719910192e-06,
+      "aic": -647.977561758183,
+      "aicc": -645.64422842485,
+      "bic": -633.800099923037,
+      "n_points": 28,
+      "n_params": 7,
+      "identifiable": false,
+      "iterations": 7,
+      "errors": {
+        "modulus_pct": 0.356626084614008,
+        "phase_deg": 0.0805281804397883,
+        "cp_pct": 0.356514143152818,
+        "rp_median_pct": 0.885366261847796,
+        "dissipation": 0.00149640637141326
+      },
+      "warnings": ["R2 en el límite inferior: no determinado por los datos"],
+      "rank": 8,
+      "delta": 14.3628388339351
+    },
+    {
+      "expression": "p(R0,C2)-p(C1,R1-W1,Q1)",
+      "parameters": {
+        "R0": {
+          "value": 292.6417480134,
+          "stderr": 23.5395117005596,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C2": {
+          "value": 1e-300,
+          "stderr": null,
+          "unit": "F",
+          "fixed": false
+        },
+        "C1": {
+          "value": 1.41129256495752e-11,
+          "stderr": 2.80194811303631e-14,
+          "unit": "F",
+          "fixed": false
+        },
+        "R1": {
+          "value": 155484929.320889,
+          "stderr": 6555599.10990917,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "W1": {
+          "value": 215513819.88338,
+          "stderr": 64442200.0887652,
+          "unit": "Ω·s^-½",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 1.57049399555868e-10,
+          "stderr": 8.28830317946503e-12,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.614795940608515,
+          "stderr": 0.0057816799611121,
+          "unit": "",
+          "fixed": false
+        }
+      },
+      "success": true,
+      "message": "cambio de costo < ftol",
+      "chi2": 0.000411510427559944,
+      "reduced_chi2": 8.39817199101926e-06,
+      "aic": -647.977561758183,
+      "aicc": -645.644228424849,
+      "bic": -633.800099923037,
+      "n_points": 28,
+      "n_params": 7,
+      "identifiable": false,
+      "iterations": 10,
+      "errors": {
+        "modulus_pct": 0.356626084843919,
+        "phase_deg": 0.0805281801063705,
+        "cp_pct": 0.356514143207046,
+        "rp_median_pct": 0.885366260982602,
+        "dissipation": 0.00149640636420384
+      },
+      "warnings": ["C2 en el límite inferior: no determinado por los datos"],
+      "rank": 9,
+      "delta": 14.3628388339356
+    },
+    {
+      "expression": "R0-p(Q2,R1,Q1)",
+      "parameters": {
+        "R0": {
+          "value": 264.25252901113,
+          "stderr": 30.6246939421339,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "Q2.Q": {
+          "value": 2.03903767605991e-10,
+          "stderr": 1.35616481198019e-11,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q2.n": {
+          "value": 0.57945689200372,
+          "stderr": 0.0104830892311699,
+          "unit": "",
+          "fixed": false
+        },
+        "R1": {
+          "value": 182930858.57007,
+          "stderr": 4639023.1778425,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 1.49231601685824e-11,
+          "stderr": 3.37767957834486e-13,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.996757403626883,
+          "stderr": 0.00141020285122777,
+          "unit": "",
+          "fixed": false
+        }
+      },
+      "success": true,
+      "message": "cambio de costo < ftol",
+      "chi2": 0.000443874973941616,
+      "reduced_chi2": 8.87749947883232e-06,
+      "aic": -645.737881703994,
+      "aicc": -644.023595989709,
+      "bic": -633.585771559583,
+      "n_points": 28,
+      "n_params": 6,
+      "identifiable": true,
+      "iterations": 232,
+      "errors": {
+        "modulus_pct": 0.372641082097111,
+        "phase_deg": 0.0802986869916007,
+        "cp_pct": 0.374590074569941,
+        "rp_median_pct": 0.890165954235205,
+        "dissipation": 0.00153365985463656
+      },
+      "warnings": [],
+      "rank": 10,
+      "delta": 14.5771671973889
+    },
+    {
+      "expression": "R0-p(C1,R1,Q1)",
+      "parameters": {
+        "R0": {
+          "value": 307.791959265809,
+          "stderr": 24.3423105785029,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C1": {
+          "value": 1.41613945205269e-11,
+          "stderr": 2.25536094114005e-14,
+          "unit": "F",
+          "fixed": false
+        },
+        "R1": {
+          "value": 175596249.479212,
+          "stderr": 2661711.0735745,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 1.79315327297129e-10,
+          "stderr": 5.03494522932748e-12,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.601020388557241,
+          "stderr": 0.00346774335041481,
+          "unit": "",
+          "fixed": false
+        }
+      },
+      "success": true,
+      "message": "cambio de costo < ftol",
+      "chi2": 0.000485402725137786,
+      "reduced_chi2": 9.51770049289776e-06,
+      "aic": -642.729467107881,
+      "aicc": -641.529467107881,
+      "bic": -632.602708654205,
+      "n_points": 28,
+      "n_params": 5,
+      "identifiable": true,
+      "iterations": 7,
+      "errors": {
+        "modulus_pct": 0.37367271607362,
+        "phase_deg": 0.105141210865929,
+        "cp_pct": 0.383480854559892,
+        "rp_median_pct": 1.34902784685308,
+        "dissipation": 0.00200863699569199
+      },
+      "warnings": [],
+      "rank": 11,
+      "delta": 15.5602301027668
+    },
+    {
+      "expression": "L1-R0-p(C1,R1,R2-Q1)",
+      "parameters": {
+        "L1": {
+          "value": 1.43044667492437e-05,
+          "stderr": 5.43146080273474e-06,
+          "unit": "H",
+          "fixed": false
+        },
+        "R0": {
+          "value": 298.505949843739,
+          "stderr": 23.5373570216002,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C1": {
+          "value": 1.41215755218522e-11,
+          "stderr": 2.64690842832289e-14,
+          "unit": "F",
+          "fixed": false
+        },
+        "R1": {
+          "value": 173732729.625604,
+          "stderr": 2548137.48992953,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "R2": {
+          "value": 1.00000000230256e-300,
+          "stderr": null,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 1.74255587632329e-10,
+          "stderr": 4.97793201390639e-12,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.604990626798296,
+          "stderr": 0.00360105662731982,
+          "unit": "",
+          "fixed": false
+        }
+      },
+      "success": true,
+      "message": "cambio de costo < ftol",
+      "chi2": 0.000425411048659307,
+      "reduced_chi2": 8.68185813590423e-06,
+      "aic": -646.117156936706,
+      "aicc": -643.783823603373,
+      "bic": -631.93969510156,
+      "n_points": 28,
+      "n_params": 7,
+      "identifiable": false,
+      "iterations": 13,
+      "errors": {
+        "modulus_pct": 0.334852104350887,
+        "phase_deg": 0.114263923810041,
+        "cp_pct": 0.351657994799295,
+        "rp_median_pct": 1.62035526012598,
+        "dissipation": 0.00219218399188845
+      },
+      "warnings": ["R2 en el límite inferior: no determinado por los datos"],
+      "rank": 12,
+      "delta": 16.2232436554124
+    },
+    {
+      "expression": "R0-p(C1,R1,Q1)-p(R2,Q2)",
+      "parameters": {
+        "R0": {
+          "value": 308.796861269169,
+          "stderr": 37.2380364607511,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C1": {
+          "value": 1.43106615489097e-11,
+          "stderr": 7.04908523196349e-14,
+          "unit": "F",
+          "fixed": false
+        },
+        "R1": {
+          "value": 182167340.292886,
+          "stderr": 4012215.30151186,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 1.98142727659335e-10,
+          "stderr": 1.00531681499882e-11,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.58692580705596,
+          "stderr": 0.00693878650370179,
+          "unit": "",
+          "fixed": false
+        },
+        "R2": {
+          "value": 1110.97009624849,
+          "stderr": 955.543029462245,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "Q2.Q": {
+          "value": 1.67465088312758e-09,
+          "stderr": 3.80134532685865e-09,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q2.n": {
+          "value": 1,
+          "stderr": 0.1716303552059,
+          "unit": "",
+          "fixed": false
+        }
+      },
+      "success": false,
+      "message": "máximo de iteraciones",
+      "chi2": 0.000399368976288404,
+      "reduced_chi2": 8.32018700600842e-06,
+      "aic": -647.654684365529,
+      "aicc": -644.590854578295,
+      "bic": -631.451870839648,
+      "n_points": 28,
+      "n_params": 8,
+      "identifiable": false,
+      "iterations": 300,
+      "errors": {
+        "modulus_pct": 0.342079388681681,
+        "phase_deg": 0.0916605068033969,
+        "cp_pct": 0.345274863406336,
+        "rp_median_pct": 0.952850192138723,
+        "dissipation": 0.00171363386750635
+      },
+      "warnings": ["Q2.Q mal determinado (incertidumbre > 100 %)", "Q2.n en el límite superior: no determinado por los datos"],
+      "rank": 13,
+      "delta": 16.7110679173242
+    },
+    {
+      "expression": "L1-R0-p(C1,R1,Q1)-p(R2,C2)",
+      "parameters": {
+        "L1": {
+          "value": 4.76087713076107e-19,
+          "stderr": null,
+          "unit": "H",
+          "fixed": false
+        },
+        "R0": {
+          "value": 290.225386975334,
+          "stderr": 24.0017462061598,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C1": {
+          "value": 1.58808427452288e-11,
+          "stderr": 1.30611297391844e-12,
+          "unit": "F",
+          "fixed": false
+        },
+        "R1": {
+          "value": 102278375.476661,
+          "stderr": 33396478.0493436,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 2.03880967693255e-10,
+          "stderr": 3.20539224986851e-11,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.61385329116045,
+          "stderr": 0.00569848410593409,
+          "unit": "",
+          "fixed": false
+        },
+        "R2": {
+          "value": 56104663.9673603,
+          "stderr": 17894382.0744895,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C2": {
+          "value": 1.26382707581875e-10,
+          "stderr": 8.38190682436184e-11,
+          "unit": "F",
+          "fixed": false
+        }
+      },
+      "success": true,
+      "message": "cambio de costo < ftol",
+      "chi2": 0.000405406636550092,
+      "reduced_chi2": 8.44597159479358e-06,
+      "aic": -646.81441208866,
+      "aicc": -643.750582301426,
+      "bic": -630.611598562778,
+      "n_points": 28,
+      "n_params": 8,
+      "identifiable": false,
+      "iterations": 12,
+      "errors": {
+        "modulus_pct": 0.355104123748072,
+        "phase_deg": 0.0782678086853154,
+        "cp_pct": 0.356603641835927,
+        "rp_median_pct": 0.967164122392181,
+        "dissipation": 0.00142955724979563
+      },
+      "warnings": ["L1 mal determinado (incertidumbre > 100 %)"],
+      "rank": 14,
+      "delta": 17.5513401941938
+    },
+    {
+      "expression": "R0-p(C1,R1,R2-Q1)-p(R3,C2)",
+      "parameters": {
+        "R0": {
+          "value": 290.225386813926,
+          "stderr": 24.0017462118856,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C1": {
+          "value": 1.58808427871587e-11,
+          "stderr": 1.30611297170707e-12,
+          "unit": "F",
+          "fixed": false
+        },
+        "R1": {
+          "value": 102278374.407719,
+          "stderr": 33396477.5755547,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "R2": {
+          "value": 1.00000000230256e-300,
+          "stderr": null,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "Q1.Q": {
+          "value": 2.03880968681359e-10,
+          "stderr": 3.20539224749467e-11,
+          "unit": "S·sⁿ",
+          "fixed": false
+        },
+        "Q1.n": {
+          "value": 0.613853291245357,
+          "stderr": 0.00569848412408399,
+          "unit": "",
+          "fixed": false
+        },
+        "R3": {
+          "value": 56104664.5167618,
+          "stderr": 17894381.9742628,
+          "unit": "Ω",
+          "fixed": false
+        },
+        "C2": {
+          "value": 1.2638270489075e-10,
+          "stderr": 8.38190640997753e-11,
+          "unit": "F",
+          "fixed": false
+        }
+      },
+      "success": true,
+      "message": "cambio de costo < ftol",
+      "chi2": 0.000405406636550099,
+      "reduced_chi2": 8.44597159479373e-06,
+      "aic": -646.814412088659,
+      "aicc": -643.750582301425,
+      "bic": -630.611598562778,
+      "n_points": 28,
+      "n_params": 8,
+      "identifiable": false,
+      "iterations": 57,
+      "errors": {
+        "modulus_pct": 0.355104123753188,
+        "phase_deg": 0.0782678086780766,
+        "cp_pct": 0.356603641881631,
+        "rp_median_pct": 0.967164128302463,
+        "dissipation": 0.00142955724959576
+      },
+      "warnings": ["R2 en el límite inferior: no determinado por los datos"],
+      "rank": 15,
+      "delta": 17.5513401941947
+    }
+  ],
+  "elapsed_ms": 464.369181
+}

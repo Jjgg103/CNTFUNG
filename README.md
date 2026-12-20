@@ -1,5 +1,8 @@
 # CNTFUNG: controlador Python del medidor RCL Fluke PM6306
 
+**Autor:** Juan José García Gil, con la asistencia de Claude (Anthropic) en el desarrollo.
+© 2026 Juan José García Gil.
+
 El dispositivo USB **FTDI FT232 (0403:6001)** es un adaptador
 **Prologix GPIB‑USB** (`/dev/ttyUSB0`, firmware 6.107). En el bus GPIB, en la
 **dirección 2**, hay un **Fluke PM6306 Programmable Automatic RCL Meter**
@@ -20,6 +23,10 @@ PC ──USB── FT232 (Prologix GPIB-USB) ──GPIB── Fluke PM6306 ─�
 | `cntfung/analysis.py` | `CapacitorFit`, `fit_capacitor()` | Teoría I = 2πfCV y ajuste de C |
 | `cntfung/gui.py` | `CNTFUNGApp` y sus paneles (`ConnectionFrame`, `SettingsFrame`, `ReadoutFrame`, `SweepFrame`, `PlotFrame`) | Interfaz Tkinter con gráfico Matplotlib |
 | `cntfung/labview_server.py` | `LabVIEWServer`, `CommandInterpreter` | Servidor TCP para LabVIEW |
+| `cntfung/circuitsim/` | `EquivalentCircuit`, `CircuitFitter`, `ImpedanceSpectrum`, `CircuitSimulatorApp`… | **Simulador y ajuste de circuitos equivalentes** (ver [`docs/SIMULADOR_CIRCUITOS.md`](docs/SIMULADOR_CIRCUITOS.md)) |
+| `cntfung/circuitsim/engine.py` | `EngenieClient`, `EngineResult` | Comunicación JSON con el motor C++ |
+| `Engenie/` (C++20, CLion) | `ModelSearch`, `CircuitFitter`, `KramersKronigValidator`, `Engine`… | **Motor que identifica el circuito equivalente** (ver [`Engenie/README.md`](Engenie/README.md)) |
+| `scripts/fit_equivalent_circuit.py` | `EquivalentCircuitReport` | Ajuste/comparación de circuitos desde la consola |
 | `scripts/sweep_capacitor_10nF.py` | `CapacitorSweepTest` | Prueba de verificación con 10 nF |
 | `scripts/labview_client_test.py` | `LabVIEWStyleClient` | Cliente que imita un VI de LabVIEW |
 
@@ -27,11 +34,12 @@ PC ──USB── FT232 (Prologix GPIB-USB) ──GPIB── Fluke PM6306 ─�
 
 ```bash
 cd ~/CNTFUNG
-pip install -r requirements.txt          # pyserial, numpy, matplotlib (Tkinter viene con Python)
+pip install -r requirements.txt          # pyserial, numpy, matplotlib, scipy (Tkinter viene con Python)
 
 python3 -m cntfung                       # interfaz gráfica
 python3 -m cntfung server                # servidor LabVIEW (sin GUI), 127.0.0.1:5025
 python3 -m cntfung info                  # ajustes y una medida por consola
+python3 -m cntfung sim                   # simulador de circuitos equivalentes (o: python3 -m cntfung.circuitsim)
 python3 scripts/sweep_capacitor_10nF.py  # prueba con el capacitor de 10 nF
 # cualquier comando admite --sim (sin hardware), --port y --addr
 ```
@@ -58,6 +66,29 @@ res = FrequencySweep(meter, 50, 1e6, 31, "log").run()
 res.save_csv("data/barrido.csv")
 meter.close()
 ```
+
+## Simulador de circuitos equivalentes
+
+`python3 -m cntfung.circuitsim` abre una ventana Tkinter para escribir
+circuitos (`Rs-p(Cinf,Rp,Q1)`), simularlos, ajustarlos por mínimos cuadrados
+complejos a un CSV del PM6306 y ver en el panel derecho la curva
+experimental junto a la teórica. Para el **hongo E4** el circuito encontrado
+es:
+
+```
+Rs-p(Cinf,Rp,Q1):  Rs = 319 Ω, C∞ = 14.18 pF, Rp = 170 MΩ, CPE Q = 179 pS·sⁿ, n = 0.60
+error RMS 1.0 % en |Z|, 0.6° en fase, 1.5 % en Cp (100 Hz – 1 MHz)
+```
+
+El botón **«▶ Implementar»** (o F5) ejecuta el motor C++ **Engenie**: valida
+los datos con Kramers–Kronig, prueba decenas de topologías y elige la mejor
+por BIC. Con el hongo E4 encuentra `R0-p(C1,R1-W1,Q1)`, con un error de 0.36 %
+en |Z|, después de excluir el punto anómalo de 300 Hz. Compilación y
+protocolo JSON en [`Engenie/README.md`](Engenie/README.md).
+
+Documentación completa, justificación del modelo y manual en
+[`docs/SIMULADOR_CIRCUITOS.md`](docs/SIMULADOR_CIRCUITOS.md). Pruebas:
+`python3 -m pytest -q tests`.
 
 ## Interfaz gráfica
 
@@ -115,6 +146,25 @@ encima de ~100 kHz se aplana porque la fuente ya no sostiene 1 V sobre una
 |Z| de pocas decenas de ohmios. La C aparente baja ligeramente a alta
 frecuencia, efecto típico de la inductancia de los cables. Los datos y el
 gráfico se guardan en `data/`.
+
+## Ejecutable para Windows 10/11
+
+`packaging/windows/build_windows.sh` genera `dist/CNTFUNG-windows-x64.zip` desde Linux. El paquete
+no requiere instalar Python y contiene `CNTFUNG.exe` (medidor), `Simulador.exe` (circuitos
+equivalentes), `engenie.exe` (motor C++), un Python 3.12 portátil en `runtime\` y `LEEME.txt`.
+Los `.exe` son lanzadores en C compilados con Zig. Llevan el autor en *Propiedades → Detalles* y
+ejecutan `runtime\pythonw.exe -I -m cntfung[.circuitsim]` con `CNTFUNG_HOME` = carpeta del
+programa.
+
+```bash
+pip install ziglang                                   # compilador C/C++ con destino Windows
+wine python-3.12.10-amd64.exe /quiet TargetDir='C:\Py312' Include_tcltk=1
+wine 'C:\Py312\python.exe' -m pip install pyserial numpy matplotlib scipy
+PYWIN=~/.wine/drive_c/Py312 ZIG="python -m ziglang" packaging/windows/build_windows.sh
+```
+
+PyInstaller no sirve con Wine 10: numpy ≥ 2 usa `ucrtbase.crealf`, que Wine no implementa. Por eso
+se empaqueta un Python portátil. En Windows real esa función existe.
 
 ## Documentación
 

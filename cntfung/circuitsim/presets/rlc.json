@@ -1,0 +1,20 @@
+{
+  "name": "RLC serie",
+  "description": "Resonancia en f0 = 1/(2π√(LC)).",
+  "expression": "R1-L1-C1",
+  "parameters": {
+    "R1": {
+      "value": 10.0,
+      "fixed": false
+    },
+    "L1": {
+      "value": 0.001,
+      "fixed": false
+    },
+    "C1": {
+      "value": 1e-09,
+      "fixed": false
+    }
+  },
+  "fmin": 0
+}
