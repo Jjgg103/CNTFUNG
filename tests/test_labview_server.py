@@ -75,8 +75,15 @@ def test_cli_escucha_en_local_por_defecto(monkeypatch):
     def open_meter(port, addr, sim):
         raise Parada
     monkeypatch.setattr(cli, "open_meter", open_meter)
-    monkeypatch.setattr(cli.argparse.ArgumentParser, "parse_args",
-                        lambda self: capturado.setdefault("a", self.parse_known_args(["server"])[0]))
+    # parse_args() llama a parse_known_args(): así vale use el que use main()
+    original = cli.argparse.ArgumentParser.parse_known_args
+
+    def espia(self, *args, **kwargs):
+        resultado = original(self, *args, **kwargs)
+        capturado["a"] = resultado[0]
+        return resultado
+    monkeypatch.setattr(cli.argparse.ArgumentParser, "parse_known_args", espia)
+    monkeypatch.setattr("sys.argv", ["cntfung", "server"])
     with pytest.raises(Parada):
         cli.main()
     assert capturado["a"].host == "127.0.0.1"
