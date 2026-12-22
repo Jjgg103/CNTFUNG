@@ -1,4 +1,29 @@
-# CNTFUNG: controlador Python del medidor RCL Fluke PM6306
+# CNTFUNG — control del medidor RCL Fluke PM6306 desde Python
+
+[![Pruebas](https://github.com/Jjgg103/CNTFUNG/actions/workflows/pruebas.yml/badge.svg)](https://github.com/Jjgg103/CNTFUNG/actions/workflows/pruebas.yml)
+
+![Ajuste de un circuito equivalente a la impedancia medida de una muestra de hongo, de 100 Hz a 1 MHz](docs/img/ajuste_hongo_E4.png)
+
+Programa en Python que controla un medidor RCL Fluke PM6306 por GPIB, mide barridos de impedancia de 50 Hz a 1 MHz y los convierte en un circuito equivalente. Sirve a un laboratorio que tiene este equipo y quiere medir y analizar desde el computador, con su propia interfaz o desde LabVIEW.
+
+- **Qué hace:** habla con el equipo por un adaptador Prologix GPIB‑USB, grafica las medidas en una interfaz Tkinter y atiende a LabVIEW por un servidor TCP. Un motor en C++ (`Engenie/`) busca el circuito equivalente que mejor explica la medida.
+- **Resultado:** la figura es la impedancia medida de una muestra de hongo (E4) con el circuito que ajustó el programa. Con un capacitor de 10 nF, el barrido da C = 9,74 nF, una pendiente de 0,999 en log(I/V) contra log(f) (ideal 1) y una fase media de −89,97° (ideal −90°).
+- **Sin equipo:** un simulador del PM6306 permite usar todo el programa y correr las pruebas sin hardware.
+
+> **In English:** Python control software for the Fluke PM6306 RCL meter over GPIB (Prologix adapter): frequency sweeps from 50 Hz to 1 MHz, a Tkinter GUI, a TCP server for LabVIEW, and a C++ engine that fits equivalent circuits to the measured impedance. Includes an instrument simulator, so it runs and is tested without hardware.
+
+**Probarlo sin el equipo:**
+
+```bash
+pip install -r requirements.txt pytest
+python3 -m cntfung info --sim     # una medida con el simulador
+python3 -m cntfung --sim          # la interfaz gráfica
+python3 -m pytest tests           # pruebas
+```
+
+---
+
+## Detalle del proyecto
 
 **Autor:** Juan José García Gil, con la asistencia de Claude (Anthropic) en el desarrollo.
 © 2026 Juan José García Gil.
