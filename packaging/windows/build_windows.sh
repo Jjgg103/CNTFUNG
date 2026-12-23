@@ -47,6 +47,7 @@ find "$SP/cntfung" -name __pycache__ -prune -exec rm -rf {} +
 echo "== 4. Datos y documentación"
 mkdir -p "$APP/data" "$APP/docs"
 cp "$ROOT"/docs/*.csv "$APP/docs/"
+cp "$ROOT/LICENSE" "$APP/"
 sed "s/@VERSION@/$VERSION/" "$HERE/LEEME.txt" > "$APP/LEEME.txt"
 sed -i 's/$/\r/' "$APP/LEEME.txt"          # saltos de línea de Windows para el Bloc de notas
 

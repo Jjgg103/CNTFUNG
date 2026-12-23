@@ -173,3 +173,8 @@ se empaqueta un Python portátil. En Windows real esa función existe.
 * [`docs/GUIA_TECNICA.md`](docs/GUIA_TECNICA.md): manual de usuario y guía del código
   (arquitectura, clases, concurrencia, comandos del PM6306, cómo extender, problemas frecuentes).
 * [`labview/LEEME_LabVIEW.md`](labview/LEEME_LabVIEW.md): protocolo y VI de ejemplo para LabVIEW.
+
+## Licencia
+
+[MIT](LICENSE) © 2026 Juan José García Gil. Las bibliotecas que usa (NumPy, SciPy, Matplotlib,
+pySerial) no están incluidas en el repositorio y conservan sus propias licencias.
